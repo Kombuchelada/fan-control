@@ -14,12 +14,15 @@ enum DebugSnapshot {
             showSettings()
             captureSettingsTabs(index: 0, dir: dir) {
                 // Capture the menu while it is tracking.
-                let timer = Timer(timeInterval: 1.0, repeats: false) { _ in
+                let capture: @MainActor () -> Void = {
                     for window in NSApp.windows where window.isVisible && window.className.contains("Menu") {
                         save(window, to: "\(dir)/menu.png")
                     }
                     menu.cancelTracking()
                 }
+                // The timer is on the main run loop. The body is a separate @MainActor closure so the
+                // timer's @Sendable closure doesn't capture the menu itself.
+                let timer = Timer(timeInterval: 1.0, repeats: false) { _ in MainActor.assumeIsolated(capture) }
                 RunLoop.main.add(timer, forMode: .common)
                 menu.popUp(positioning: nil, at: NSPoint(x: 0, y: (button?.bounds.maxY ?? 0) + 6), in: button)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { NSApp.terminate(nil) }

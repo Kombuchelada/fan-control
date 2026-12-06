@@ -49,6 +49,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
 }
 
 private extension NSTabViewItem {
+    @MainActor
     static func pane(_ title: String, symbol: String, _ view: some View) -> NSTabViewItem {
         let controller = SettingsPaneController(rootView: AnyView(view))
         controller.title = title

@@ -49,7 +49,7 @@ final class HelperClient {
 
     func restoreAutomatic() async {
         guard connection != nil || isInstalled else { return }
-        _ = try? await call { (helper: FanHelperProtocol, reply: @escaping (String?) -> Void) in
+        _ = try? await call { (helper: FanHelperProtocol, reply: @escaping @Sendable (String?) -> Void) in
             helper.restoreAutomatic(reply: reply)
         }
     }
@@ -84,7 +84,7 @@ final class HelperClient {
         return connection
     }
 
-    private func call<T: Sendable>(_ body: @escaping (FanHelperProtocol, @escaping (T) -> Void) -> Void) async throws -> T {
+    private func call<T: Sendable>(_ body: @escaping (FanHelperProtocol, @escaping @Sendable (T) -> Void) -> Void) async throws -> T {
         let connection = makeConnection()
         return try await withCheckedThrowingContinuation { continuation in
             let once = Once()

@@ -27,7 +27,10 @@ func fail(_ message: String) -> Never {
     exit(1)
 }
 
-let smc: SMC
+// Used from the main thread, and from the `top-speed` signal handler, which returns the fans
+// to automatic control and exits. `SMC` keeps no state beyond its connection, which is set
+// once here, and each call is a separate call to the kernel, so that overlap is safe.
+nonisolated(unsafe) let smc: SMC
 do { smc = try SMC() } catch { fail(String(describing: error)) }
 
 var args = Array(CommandLine.arguments.dropFirst())
