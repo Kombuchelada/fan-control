@@ -19,7 +19,7 @@ cd "$(dirname "$0")/.."
 . scripts/release.env
 
 usage() {
-    sed -n '3,15p' "$0" | sed 's/^# \{0,1\}//' >&2
+    sed -n '4,16p' "$0" | sed 's/^# \{0,1\}//' >&2
     exit 64
 }
 
