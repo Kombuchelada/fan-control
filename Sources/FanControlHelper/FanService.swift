@@ -4,14 +4,15 @@ import os
 
 let log = Logger(subsystem: HelperConstants.helperLabel, category: "service")
 
-/// Runs the fan control loop. All state is confined to `queue`.
+/// Runs the fan control loop.
 ///
 /// Every connected app (one per logged-in user) has a request in `arbiter`; the service
 /// follows whichever curve the arbiter picks and re-picks whenever a request changes, an
 /// app disconnects, or a different user comes to the screen.
 ///
-/// `@unchecked Sendable`: XPC sessions and signal handlers share it across threads, but they
-/// only reach its mutable state through `queue` (the entry points check with `dispatchPrecondition`).
+/// All state is confined to `queue`. That makes it `@unchecked Sendable`: XPC sessions and signal
+/// handlers share it across threads, but only reach its state through `queue` (the entry points
+/// check with `dispatchPrecondition`).
 final class FanService: @unchecked Sendable {
     let queue = DispatchQueue(label: "\(HelperConstants.helperLabel).control")
     private let smc: SMC
@@ -58,7 +59,7 @@ final class FanService: @unchecked Sendable {
         let wanted = arbiter.curve(consoleUser: ConsoleUser.current())
         guard wanted != loop.curve else { return }
         if let wanted {
-            // The fans' own spin-up and spin-down soften the change.
+            // Applies at once; the fans' own spin-up and spin-down soften the change.
             loop.follow(wanted)
             log.notice("Following a curve with \(wanted.points.count) points")
             tick()
@@ -90,6 +91,7 @@ final class FanService: @unchecked Sendable {
     }
 
     private func tick() {
+        // Under automatic control there's nothing to decide, so skip the reads.
         guard loop.curve != nil else { return }
         let snapshot = ThermalSensors.read(smc)
         var targets: [Int: Double] = [:]

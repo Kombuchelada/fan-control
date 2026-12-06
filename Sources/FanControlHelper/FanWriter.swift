@@ -20,7 +20,7 @@ struct FanWriter {
         smc.number(.fan(index, "Tg"))
     }
 
-    func isForced(fan index: Int) -> Bool {
+    private func isForced(fan index: Int) -> Bool {
         if let mode = smc.number(.fan(index, "Md")) { return mode == 1 }
         return Int(smc.number("FS! ") ?? 0) & (1 << index) != 0
     }

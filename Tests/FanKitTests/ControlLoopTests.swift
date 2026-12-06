@@ -43,7 +43,8 @@ import Testing
     @Test(
         arguments: [
             // Temperatures from the first tick on; macOS retargets the fan after the first.
-            ([60, 60, 60, 60, 60, 60], ControlLoop.quietTickCount + 1),
+            ([60, 60, 60, 60, 60, 60], 5),  // 4 quiet ticks, as macOS gives Siri
+            ([60, nil, nil, nil, nil, nil], 5),  // unreadable within the grace period isn't hot
             ([90, 90], 1),
             ([nil, nil], 1),  // failing safe: there has never been a reading
             ([60, 60, 60, 92], 3),  // heats up during the pause
@@ -61,11 +62,11 @@ import Testing
     @Test(
         arguments: [
             // The fan was written 4500 rpm at 60 °C; then, on the next tick:
-            (60, true, 4500, false, false),  // nothing changed
-            (60, true, 4514, false, false),  // a target off by less than the tolerance isn't a retarget
             (60.056, true, 4500, false, false),  // the curve moved 14 rpm
             (60.06, true, 4500, false, true),  // the curve moved 15 rpm
-            (60, false, 4500, false, true),  // back in automatic mode, as after wake
+            (60.06, true, 4514, false, true),  // a target off by 14 rpm isn't a retarget, so the move is written
+            (60.06, true, 4515, false, false),  // off by 15 rpm is: the fan is left alone
+            (60, false, 1200, false, true),  // back in automatic mode, as after wake
             (60, true, 4500, true, true),  // the first write failed
         ] as [(Double, Bool, Double, Bool, Bool)])
     func rewritesWhenTheTargetMovesOrTheFanIsNoLongerWhereWePutIt(

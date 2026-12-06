@@ -20,7 +20,8 @@ enum DebugSnapshot {
                     }
                     menu.cancelTracking()
                 }
-                // The timer is on the main run loop.
+                // The timer is on the main run loop. The body is a separate @MainActor closure so the
+                // timer's @Sendable closure doesn't capture the menu itself.
                 let timer = Timer(timeInterval: 1.0, repeats: false) { _ in MainActor.assumeIsolated(capture) }
                 RunLoop.main.add(timer, forMode: .common)
                 menu.popUp(positioning: nil, at: NSPoint(x: 0, y: (button?.bounds.maxY ?? 0) + 6), in: button)
