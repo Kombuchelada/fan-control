@@ -177,7 +177,7 @@ final class HelperClient {
     func reregister() async {
         disconnect()
         do {
-            try await daemon.unregister()
+            try await Self.unregisterDaemon()
         } catch {
             log.error("Couldn’t unregister the replaced helper: \(error.localizedDescription)")
             return
