@@ -114,7 +114,7 @@ While a curve is active, the menu bar icon is filled in. Choose **Automatic** to
 - **General:**
   - **Show temperature in menu bar** puts the current temperature next to the fan icon.
   - **Open at login** starts Fan Control when you log in. Your last curve is restored automatically.
-  - **Check for updates automatically** looks for a new version once a day. **Check for Updates…** in the menu looks right away. Builds from source have neither.
+  - **Check for updates automatically** looks for a new version once a day. **Check for Updates…** in the menu looks right away. When a daily check finds a new version while you're busy in another app, the menu item reads **Update Available…** instead of an alert opening behind your windows. Builds from source have neither.
   - **Uninstall…** removes the helper.
 
 **Quitting** Fan Control returns the fans to automatic control, unless another user's Fan Control is still running a curve.

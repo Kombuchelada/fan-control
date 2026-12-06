@@ -13,6 +13,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     private var gpuRow: MenuReadingView?
     private var fanRows: [Int: MenuReadingView] = [:]
     private var profileItems: [FanProfile: NSMenuItem] = [:]
+    private var updateItem: NSMenuItem?
     private var builtFanCount = -1
 
     var openSettings: (() -> Void)?
@@ -84,10 +85,13 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         about.image = NSImage(systemSymbolName: "info.circle", accessibilityDescription: nil)
         menu.addItem(about)
         if updater != nil {
-            let update = NSMenuItem(title: "Check for Updates…", action: #selector(checkForUpdates), keyEquivalent: "")
+            let update = NSMenuItem(title: "", action: #selector(checkForUpdates), keyEquivalent: "")
             update.target = self
-            update.image = NSImage(systemSymbolName: "arrow.down.circle", accessibilityDescription: nil)
             menu.addItem(update)
+            updateItem = update
+            showUpdateWaiting()
+        } else {
+            updateItem = nil
         }
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit Fan Control", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
@@ -140,7 +144,22 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         button.toolTip = "Fan Control — \(model.profile.name)"
     }
 
+    /// Offers an update a scheduled check found (`Updater.hasUpdateWaiting`) in place of
+    /// "Check for Updates…".
+    private func showUpdateWaiting() {
+        guard let updateItem else { return }
+        let waiting = updater?.hasUpdateWaiting ?? false
+        updateItem.title = waiting ? "Update Available…" : "Check for Updates…"
+        updateItem.image = NSImage(
+            systemSymbolName: waiting ? "arrow.down.circle.fill" : "arrow.down.circle",
+            accessibilityDescription: nil)
+    }
+
     // MARK: NSMenuDelegate
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        showUpdateWaiting()
+    }
 
     func menuWillOpen(_ menu: NSMenu) {
         model.setLive(true)
