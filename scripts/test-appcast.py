@@ -51,6 +51,18 @@ All notable changes to Fan Control are listed here.
 
 
 class UpdateAppcastTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Fetches Sparkle into this checkout's .build if it isn't there yet: the scratch copies
+        # have no Package.swift to fetch it with.
+        result = subprocess.run(
+            [os.path.join(ROOT, "scripts", "sparkle.sh"), "sign_update", "--help"],
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode != 0:
+            raise RuntimeError("Couldn't get Sparkle's sign_update:\n" + result.stdout + result.stderr)
+
     def setUp(self):
         self.repo = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.repo)
@@ -68,19 +80,16 @@ class UpdateAppcastTests(unittest.TestCase):
             f.write(CHANGELOG)
 
     def make_zip(self, version, build, padding=0):
-        """A zip of a stand-in Fan Control.app, as scripts/package.sh would publish it."""
+        """A zip of a stand-in Fan Control.app, as scripts/package.sh would publish it. A build
+        of None leaves CFBundleVersion out."""
         staging = tempfile.mkdtemp(dir=self.repo)
         contents = os.path.join(staging, "Fan Control.app", "Contents")
         os.makedirs(contents)
+        info = {"CFBundleShortVersionString": version, "LSMinimumSystemVersion": "14.0"}
+        if build is not None:
+            info["CFBundleVersion"] = build
         with open(os.path.join(contents, "Info.plist"), "wb") as f:
-            plistlib.dump(
-                {
-                    "CFBundleShortVersionString": version,
-                    "CFBundleVersion": build,
-                    "LSMinimumSystemVersion": "14.0",
-                },
-                f,
-            )
+            plistlib.dump(info, f)
         with open(os.path.join(contents, "padding"), "wb") as f:
             f.write(os.urandom(padding))
         archive = os.path.join(staging, "Fan-Control.zip")
@@ -123,13 +132,16 @@ class UpdateAppcastTests(unittest.TestCase):
     def test_creates_the_feed_with_a_signed_entry_for_the_release(self):
         archive = self.make_zip("1.2.0", "6")
 
+        before = time.time()
         self.publish("1.2.0", archive)
+        after = time.time()
 
         item = self.items()["1.2.0"]
         self.assertEqual(item.findtext(SPARKLE + "version"), "6")
         self.assertEqual(item.findtext(SPARKLE + "minimumSystemVersion"), "14.0.0")
         published = email.utils.parsedate_to_datetime(item.findtext("pubDate")).timestamp()
-        self.assertLess(abs(published - time.time()), 300)
+        # pubDate has whole seconds.
+        self.assertTrue(before - 1 <= published <= after + 1, (before, published, after))
         enclosure = item.find("enclosure")
         self.assertEqual(
             enclosure.get("url"),
@@ -171,6 +183,8 @@ class UpdateAppcastTests(unittest.TestCase):
 
         self.publish("1.2.0", rebuilt, env={"REPO": "someone/renamed"})
 
+        # Sparkle ignores the order. New entries go first and a replaced one stays where it was,
+        # so a diff of site/appcast.xml shows only the release that changed.
         self.assertEqual(self.item_versions(), ["1.3.0", "1.2.0"])
         enclosure = self.items()["1.2.0"].find("enclosure")
         self.assertEqual(enclosure.get("length"), str(os.path.getsize(rebuilt)))
@@ -188,6 +202,7 @@ class UpdateAppcastTests(unittest.TestCase):
         for version, archive, reason in [
             ("1.3.0", self.make_zip("1.2.1", "7"), "is version 1.2.1, not 1.3.0"),
             ("1.3.0", self.make_zip("1.3.0", "6"), "build 6"),
+            ("1.3.0", self.make_zip("1.3.0", None), "no CFBundleVersion"),
         ]:
             with self.subTest(reason):
                 result = self.run_script(version, archive)

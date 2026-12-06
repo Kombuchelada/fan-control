@@ -1,7 +1,8 @@
 #!/bin/sh
 # Runs the unit tests, then the release scripts' checks (scripts/test-appcast.py). Works with
 # just the Command Line Tools (no Xcode), which keep the Swift Testing framework outside the
-# default search paths. Arguments go to `swift test`.
+# default search paths. Arguments go to `swift test`, and then only the Swift tests run
+# (e.g. scripts/test.sh --filter HelperInstallationTests).
 set -eu
 cd "$(dirname "$0")/.."
 DEV="$(xcode-select -p)"
@@ -13,4 +14,4 @@ case "$DEV" in
     ;;
 *) swift test "$@" ;;
 esac
-python3 scripts/test-appcast.py
+[ $# -gt 0 ] || python3 -I scripts/test-appcast.py

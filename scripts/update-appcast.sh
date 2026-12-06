@@ -19,7 +19,8 @@ cd "$(dirname "$0")/.."
 . scripts/release.env
 
 usage() {
-    sed -n '4,16p' "$0" | sed 's/^# \{0,1\}//' >&2
+    # The comment block at the top of this file.
+    awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "$0" >&2
     exit 64
 }
 
@@ -27,7 +28,7 @@ usage() {
 VERSION="$1"
 shift
 ARCHIVE=""
-URL="https://github.com/$REPO/releases/download/v$VERSION/Fan-Control.zip"
+URL="$(release_zip_url "$VERSION")"
 APPCAST="site/appcast.xml"
 KEY_FILE=""
 while [ $# -gt 0 ]; do
@@ -54,8 +55,15 @@ fi
 ditto -x -k "$ARCHIVE" "$WORK/unzipped"
 PLIST="$WORK/unzipped/Fan Control.app/Contents/Info.plist"
 [ -f "$PLIST" ] || { echo "$ARCHIVE doesn't contain Fan Control.app." >&2; exit 1; }
-plist() { plutil -extract "$1" raw -o - "$PLIST"; }
+plist() {
+    value="$(plutil -extract "$1" raw -o - "$PLIST" 2>/dev/null)" || value=""
+    [ -n "$value" ] || { echo "The app in $ARCHIVE has no $1 in its Info.plist." >&2; exit 1; }
+    echo "$value"
+}
+# Assigned one by one, because set -e doesn't see a failure inside a command's arguments.
 SHORT_VERSION="$(plist CFBundleShortVersionString)"
+BUILD="$(plist CFBundleVersion)"
+MINIMUM_SYSTEM_VERSION="$(plist LSMinimumSystemVersion)"
 if [ "$SHORT_VERSION" != "$VERSION" ]; then
     echo "The app in $ARCHIVE is version $SHORT_VERSION, not $VERSION." >&2
     exit 1
@@ -72,13 +80,14 @@ if ! SIGNATURE="$(scripts/sparkle.sh sign_update -p "$@" "$ARCHIVE")"; then
     exit 1
 fi
 
+LENGTH="$(wc -c < "$ARCHIVE" | tr -d ' ')"
 mkdir -p "$(dirname "$APPCAST")"
 python3 -I scripts/appcast.py "$APPCAST" \
     --version "$VERSION" \
-    --build "$(plist CFBundleVersion)" \
-    --minimum-system-version "$(plist LSMinimumSystemVersion)" \
+    --build "$BUILD" \
+    --minimum-system-version "$MINIMUM_SYSTEM_VERSION" \
     --url "$URL" \
-    --length "$(wc -c < "$ARCHIVE" | tr -d ' ')" \
+    --length "$LENGTH" \
     --signature "$SIGNATURE" \
     --changelog CHANGELOG.md
 echo "Listed $VERSION in $APPCAST"

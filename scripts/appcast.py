@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Adds a release to a Sparkle appcast, or replaces the entry for that version.
 
 scripts/update-appcast.sh runs this once it has signed the release's zip; see there.
