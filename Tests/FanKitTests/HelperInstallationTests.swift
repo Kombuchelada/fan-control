@@ -20,4 +20,24 @@ import Testing
     func nextStep(registration: HelperInstallation.Registration, legacyInstalled: Bool, expected: HelperInstallation.Step) {
         #expect(HelperInstallation(registration: registration, legacyInstalled: legacyInstalled).nextStep == expected)
     }
+
+    /// After an update replaces the helper, its registration is made again; never one the
+    /// user hasn't set up, which would make macOS ask them to allow a helper they didn't want.
+    @Test(arguments: [
+        (HelperInstallation.Registration.enabled, false, false, true),
+        (.requiresApproval, false, false, true),
+        (.enabled, false, true, false),
+        (.requiresApproval, false, true, false),
+        (.notRegistered, false, false, false),
+        (.notFound, false, false, false),
+        // The legacy helper goes first; registering again comes with the next curve.
+        (.enabled, true, false, false),
+    ])
+    func needsReregistration(
+        registration: HelperInstallation.Registration, legacyInstalled: Bool, registeredHelperIsCurrent: Bool, expected: Bool
+    ) {
+        let installation = HelperInstallation(
+            registration: registration, legacyInstalled: legacyInstalled, registeredHelperIsCurrent: registeredHelperIsCurrent)
+        #expect(installation.needsReregistration == expected)
+    }
 }

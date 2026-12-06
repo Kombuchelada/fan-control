@@ -99,6 +99,13 @@ final class AppModel {
     func restoreSavedProfile() async {
         let saved = UserDefaults.standard.string(forKey: Keys.profile).flatMap(FanProfile.init) ?? .automatic
         refreshHelper()
+        if helperInstallation.needsReregistration {
+            // An update replaced the helper; register it again before sending it anything.
+            isApplying = true
+            await helper.reregister()
+            isApplying = false
+            refreshHelper()
+        }
         switch helperInstallation.nextStep {
         case .ready:
             await restore(saved)
@@ -122,9 +129,13 @@ final class AppModel {
         }
     }
 
+    /// Sends the saved profile, retrying while the helper starts: an update may have replaced it
+    /// just before this launch.
     private func restore(_ saved: FanProfile) async {
+        isApplying = true
+        defer { isApplying = false }
         do {
-            try await send(saved)
+            try await sendWhileHelperStarts(saved)
             profile = saved
             onDisplayChange?()
         } catch {
@@ -153,7 +164,7 @@ final class AppModel {
                 onDisplayChange?()
             }
             do {
-                if newProfile.curve != nil { try ensureHelper() }
+                if newProfile.curve != nil { try await ensureHelper() }
                 try await sendWhileHelperStarts(newProfile)
                 profile = newProfile
                 UserDefaults.standard.set(newProfile.rawValue, forKey: Keys.profile)
@@ -181,7 +192,8 @@ final class AppModel {
 
     /// Gets the helper ready for a curve: replaces one an earlier version installed, then
     /// registers this app's. Throws `needsApproval` until an administrator allows it.
-    private func ensureHelper() throws {
+    private func ensureHelper() async throws {
+        if helper.installation.needsReregistration { await helper.reregister() }
         // Each step moves the installation on, so the last one is always ready or a throw.
         for _ in 0..<3 {
             switch helper.installation.nextStep {
@@ -235,12 +247,14 @@ final class AppModel {
         }
     }
 
-    /// A restarted helper has forgotten every app's wish; tell it this app's again.
+    /// A restarted helper has forgotten every app's wish; tell it this app's again, once a request
+    /// already on its way (such as restoring the saved profile at launch) has settled.
     private func helperDidRestart() {
-        let current = profile
         Task {
             try? await Task.sleep(for: .milliseconds(500))
-            do { try await send(current) } catch {
+            while isApplying { try? await Task.sleep(for: .milliseconds(150)) }
+            let current = profile
+            do { try await sendWhileHelperStarts(current) } catch {
                 log.error("Couldn’t resume after helper restart: \(error.localizedDescription)")
                 profile = .automatic
                 onDisplayChange?()

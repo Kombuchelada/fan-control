@@ -1,4 +1,5 @@
 import AppKit
+import CryptoKit
 import FanKit
 import ServiceManagement
 import os
@@ -40,8 +41,27 @@ final class HelperClient {
     var onInterrupted: (() -> Void)?
 
     var installation: HelperInstallation {
-        HelperInstallation(registration: registration, legacyInstalled: legacyInstalled)
+        HelperInstallation(
+            registration: registration, legacyInstalled: legacyInstalled,
+            registeredHelperIsCurrent: helperFingerprint == nil
+                || UserDefaults.standard.string(forKey: Self.registeredFingerprintKey) == helperFingerprint)
     }
+
+    /// The fingerprint of the helper and launchd plist the last registration from this user's app
+    /// was made with.
+    private static let registeredFingerprintKey = "RegisteredHelperFingerprint"
+
+    /// Tells this copy's helper executable and launchd plist from an earlier version's, or nil
+    /// if this copy is missing them.
+    private lazy var helperFingerprint: String? = {
+        let contents = Bundle.main.bundleURL.appending(path: "Contents/Library")
+        var hash = SHA256()
+        for file in ["LaunchServices/\(HelperConstants.helperLabel)", "LaunchDaemons/\(HelperConstants.helperPlistName)"] {
+            guard let data = try? Data(contentsOf: contents.appending(path: file)) else { return nil }
+            hash.update(data: data)
+        }
+        return hash.finalize().map { String(format: "%02x", $0) }.joined()
+    }()
 
     private var registration: HelperInstallation.Registration {
         switch daemon.status {
@@ -147,7 +167,32 @@ final class HelperClient {
                 throw HelperClientError.installFailed(error.localizedDescription)
             }
         }
+        UserDefaults.standard.set(helperFingerprint, forKey: Self.registeredFingerprintKey)
         log.notice("Registered the helper: \(String(describing: self.registration), privacy: .public)")
+    }
+
+    /// Registers the helper again after an update replaced it (`needsReregistration`).
+    /// Unregistering first, as `SMAppService.h` recommends, stops the old helper, which hands the
+    /// fans back to macOS. Failures are only logged: `installation` then shows what is left to do.
+    func reregister() async {
+        disconnect()
+        do {
+            try await daemon.unregister()
+        } catch {
+            log.error("Couldn’t unregister the replaced helper: \(error.localizedDescription)")
+            return
+        }
+        // Registering straight after unregistering can fail with "Operation not permitted" until
+        // launchd catches up (developer.apple.com/forums/thread/783539).
+        for attempt in 1... {
+            try? await Task.sleep(for: .milliseconds(500))
+            do {
+                return try register()
+            } catch  where attempt < 6 {
+            } catch {
+                return
+            }
+        }
     }
 
     /// Opens System Settings › General › Login Items, where the helper is allowed to run.
