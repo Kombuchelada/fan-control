@@ -2,7 +2,7 @@ import FanKit
 import Foundation
 
 /// Object exported to one client connection: one Fan Control app, run by `user`.
-final class ClientSession: NSObject, FanHelperProtocol {
+final class ClientSession: NSObject, FanHelperProtocol, Sendable {
     let service: FanService
     let id: Int
     let user: uid_t
@@ -13,11 +13,11 @@ final class ClientSession: NSObject, FanHelperProtocol {
         self.user = user
     }
 
-    func version(reply: @escaping (String) -> Void) {
+    func version(reply: @escaping @Sendable (String) -> Void) {
         reply(HelperConstants.helperVersion)
     }
 
-    func follow(curve: Data, reply: @escaping (String?) -> Void) {
+    func follow(curve: Data, reply: @escaping @Sendable (String?) -> Void) {
         service.queue.async { [self] in
             do {
                 let decoded = try JSONDecoder().decode(FanCurve.self, from: curve)
@@ -29,7 +29,7 @@ final class ClientSession: NSObject, FanHelperProtocol {
         }
     }
 
-    func restoreAutomatic(reply: @escaping (String?) -> Void) {
+    func restoreAutomatic(reply: @escaping @Sendable (String?) -> Void) {
         service.queue.async { [self] in
             // Only this app's wish: another app's curve may still win.
             try? service.request(nil, session: id, user: user)

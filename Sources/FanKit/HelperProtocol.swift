@@ -19,9 +19,9 @@ public enum HelperConstants {
 /// user at the screen, otherwise the most recent one. When an app's connection goes away
 /// for any reason, its wish is withdrawn, and the fans return to macOS once no app wants a curve.
 @objc public protocol FanHelperProtocol {
-    func version(reply: @escaping (String) -> Void)
+    func version(reply: @escaping @Sendable (String) -> Void)
     /// `curve` is a JSON-encoded `FanCurve`. Replies with nil on success or an error message.
-    func follow(curve: Data, reply: @escaping (String?) -> Void)
+    func follow(curve: Data, reply: @escaping @Sendable (String?) -> Void)
     /// Asks for automatic control on this app's behalf.
-    func restoreAutomatic(reply: @escaping (String?) -> Void)
+    func restoreAutomatic(reply: @escaping @Sendable (String?) -> Void)
 }

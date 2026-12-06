@@ -9,7 +9,10 @@ let log = Logger(subsystem: HelperConstants.helperLabel, category: "service")
 /// Every connected app (one per logged-in user) has a request in `arbiter`; the service
 /// follows whichever curve the arbiter picks and re-picks whenever a request changes, an
 /// app disconnects, or a different user comes to the screen.
-final class FanService {
+///
+/// `@unchecked Sendable`: XPC sessions and signal handlers share it across threads, but they
+/// only reach its mutable state through `queue` (the entry points check with `dispatchPrecondition`).
+final class FanService: @unchecked Sendable {
     let queue = DispatchQueue(label: "\(HelperConstants.helperLabel).control")
     private let smc: SMC
     private let writer: FanWriter

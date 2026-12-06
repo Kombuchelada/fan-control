@@ -17,5 +17,5 @@ let package = Package(
         .executableTarget(name: "fanctl", dependencies: ["FanKit"]),
         .testTarget(name: "FanKitTests", dependencies: ["FanKit"]),
     ],
-    swiftLanguageModes: [.v5]
+    swiftLanguageModes: [.v6]
 )
