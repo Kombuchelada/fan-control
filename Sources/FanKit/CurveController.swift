@@ -18,13 +18,43 @@ public struct CurveController: Sendable {
     public static let safetyStart = 90.0
     public static let safetyFull = 97.0
 
+    /// How long temperatures may be unreadable before the fans fail safe to full speed.
+    /// For a moment after every wake, dark wakes included, the SMC reports every sensor as
+    /// −127 °C; that alone shouldn't blast the fans.
+    public static let missingReadingGrace = 10.0
+
+    /// The last speed returned for a real temperature.
+    public private(set) var output: Double?
+    /// Seconds since temperatures became unreadable, or nil while they are readable.
+    private var missingFor: Double?
+
+    /// True when the last update had no temperature for too long, or never had one, and
+    /// returned full speed.
+    public var isFailingSafe: Bool {
+        guard let missingFor else { return false }
+        return output == nil || missingFor >= Self.missingReadingGrace
+    }
+
     public init(curve: FanCurve) {
         self.curve = curve
     }
 
-    /// Feeds a temperature sample taken `interval` seconds after the previous one
-    /// and returns the fan speed (0...1) to apply.
-    public mutating func update(temperature: Double, interval: Double) -> Double {
+    /// Feeds a temperature sample taken `interval` seconds after the previous one, or nil
+    /// when none could be read, and returns the fan speed (0...1) to apply. Without a
+    /// temperature the last speed holds for `missingReadingGrace` seconds, then full speed.
+    public mutating func update(temperature: Double?, interval: Double) -> Double {
+        guard let temperature else {
+            // The gap starts at the first missing sample, so time asleep before it doesn't count.
+            missingFor = missingFor.map { $0 + max(interval, 0) } ?? 0
+            return isFailingSafe ? 1 : output ?? 1
+        }
+        missingFor = nil
+        let speed = follow(temperature: temperature, interval: interval)
+        output = speed
+        return speed
+    }
+
+    private mutating func follow(temperature: Double, interval: Double) -> Double {
         let r = curve.response
         let smoothed = Self.filter(smoothedTemperature, toward: temperature, interval: interval,
                                    timeConstant: temperature > (smoothedTemperature ?? temperature) ? r.riseSmoothing : r.fallSmoothing)

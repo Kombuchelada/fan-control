@@ -4,6 +4,10 @@
 //   fanctl keys [prefix]     dump raw SMC keys
 //   fanctl set <fan> <rpm>   force a fan to a speed (sudo)
 //   fanctl auto              return all fans to automatic control (sudo)
+//   fanctl watch [seconds]   log temperatures and each fan's mode, target and speed every
+//                            [seconds] (default 0.5), one timestamped line each, marking gaps
+//                            such as sleep. Leave it running across sleep to see what the
+//                            SMC does to the fans on wake.
 //   fanctl top-speed         measure how fast each fan really spins (sudo). Fans often go
 //                            faster than the maximum the SMC lists. Steps every fan's target
 //                            up from that maximum until its speed stops rising, then returns
@@ -148,6 +152,28 @@ case "client":
         print("client \(getpid()): requested automatic before quitting")
     }
     connection.invalidate()
+case "watch":
+    let interval = args.first.flatMap(Double.init) ?? 0.5
+    let stamp = DateFormatter()
+    stamp.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS"
+    // Raw sensor values, including the out-of-range ones `ThermalSensors` discards.
+    let sensors: [SMCKey] = ["TCXC", "TCMX", "TC0P", "TGDD", "TG0P"]
+    func value(_ key: SMCKey) -> String { smc.number(key).map { String(format: "%.1f", $0) } ?? "–" }
+    var last = Date()
+    while true {
+        let now = Date()
+        if now.timeIntervalSince(last) > interval * 4 {
+            print(stamp.string(from: now), String(format: "gap %.1fs", now.timeIntervalSince(last)))
+        }
+        last = now
+        var fields = sensors.map { "\($0)=\(value($0))" }
+        for fan in 0..<ThermalSensors.fanCount(smc) {
+            fields.append("F\(fan) " + ["Md", "Tg", "Ac", "Mn", "St", "Dc"].map { "\($0)=\(value(.fan(fan, $0)))" }.joined(separator: " "))
+        }
+        print(stamp.string(from: now), fields.joined(separator: "  "))
+        fflush(stdout)
+        Thread.sleep(forTimeInterval: interval)
+    }
 default:
     fail("unknown command \(command)")
 }
