@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # swift-format's output can change between Swift releases, so use the Xcode whose
+  # toolchain matches the Command Line Tools the code is formatted with locally (26.6, Swift 6.3).
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+
+jobs:
+  format:
+    name: Format
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Show versions
+        run: |
+          swift --version
+          swift format --version
+      - name: Check formatting
+        run: scripts/format.sh --check
+
+  build:
+    name: Build and test
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Show versions
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version
+          swift --version
+      - name: Build every product
+        run: swift build
+      - name: Run tests
+        run: scripts/test.sh
+      - name: Assemble the app bundle
+        run: scripts/build.sh
