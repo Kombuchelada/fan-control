@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  format:
+    name: Format
+    runs-on: macos-26
+    timeout-minutes: 10
+    env:
+      # swift-format's output can change between Swift releases, so use the Xcode whose
+      # toolchain matches the Command Line Tools the code is formatted with locally (26.6, Swift 6.3).
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Show versions
+        run: |
+          swift --version
+          swift format --version
+      - name: Check formatting
+        run: scripts/format.sh --check
+
+  build:
+    # The app supports only Intel Macs, so build and test on Intel too. macos-15-intel is
+    # GitHub's last Intel image, retired in fall 2027; drop that row then.
+    name: Build and test (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+            arch: Apple silicon
+          - runner: macos-15-intel
+            arch: Intel
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Show versions
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version
+          swift --version
+      - name: Build every product
+        run: swift build
+      - name: Run tests
+        run: scripts/test.sh
+      - name: Assemble the app bundle
+        run: scripts/build.sh

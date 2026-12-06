@@ -2,6 +2,8 @@
 
 # Fan Control
 
+[![CI](https://github.com/Kombuchelada/fan-control/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Kombuchelada/fan-control/actions/workflows/ci.yml)
+
 A native macOS menu bar app for choosing how your Intel Mac's fans respond to heat. Pick a fan curve from the menu bar, from near-silent to full blast, and see live temperatures and fan speeds at a glance.
 
 <p>
@@ -157,11 +159,14 @@ To measure another model, choose **Automatic**, then run `sudo .build/debug/fanc
 scripts/build.sh                # build build/Fan Control.app (ad-hoc signed)
 scripts/package.sh              # build and zip it as build/Fan-Control.zip
 scripts/test.sh                 # unit tests for the curves, fan speeds, the controller and multi-user arbitration
+scripts/format.sh               # format the Swift sources (swift-format, configured in .swift-format)
+scripts/format.sh --check       # fail on misformatted files, without changing them
 SIGN_IDENTITY=… scripts/check-multi-client.sh   # two-app check against the installed helper
 SIGN_IDENTITY=… scripts/check-siri-override.sh  # opens Siri; the fans must go quiet, then return to the curve
 swift scripts/make-icon.swift   # regenerate Resources/AppIcon.icns
 ```
 
+- CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the format check, builds every product, runs the tests and assembles the app on every pull request and push to `main`.
 - If you change the helper or its launchd plist, bump `HelperConstants.helperVersion` so the app reinstalls it.
 - Debug builds can save their own menu and Settings window as PNGs, which is handy for checking layout without screen-recording permission. Run the debug binary from inside an app bundle with `FANCONTROL_SNAPSHOT=/some/dir`.
 

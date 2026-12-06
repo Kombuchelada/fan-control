@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import FanKit
 
 /// Several Fan Control apps (one per logged-in user) share the root helper.

@@ -30,8 +30,9 @@ enum DebugSnapshot {
     /// Selects each Settings tab in turn and captures it as settings-<n>.png.
     private static func captureSettingsTabs(index: Int, dir: String, then done: @escaping () -> Void) {
         guard let window = NSApp.windows.first(where: { $0.isVisible && $0.contentViewController is NSTabViewController }),
-              let tabs = window.contentViewController as? NSTabViewController,
-              index < tabs.tabViewItems.count else { return done() }
+            let tabs = window.contentViewController as? NSTabViewController,
+            index < tabs.tabViewItems.count
+        else { return done() }
         tabs.selectedTabViewItemIndex = index
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
             let visible = (window.screen ?? NSScreen.main)?.visibleFrame ?? .zero
@@ -56,7 +57,8 @@ enum DebugSnapshot {
             }
         }
         guard let view = window.contentView?.superview ?? window.contentView,
-              let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+            let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)
+        else { return }
         view.cacheDisplay(in: view.bounds, to: rep)
         try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
         print("snapshot \(window.className) → \(path)")

@@ -9,11 +9,13 @@ struct FanCurveSettingsView: View {
     var body: some View {
         Form {
             Section {
-                CurveChart(selected: model.profile, temperature: model.snapshot.controlTemperature,
-                           speed: model.profile == .automatic ? nil : model.snapshot.fans.map(\.fraction).max(),
-                           fan: model.snapshot.fans.first)
-                    .frame(height: 170)
-                    .padding(.vertical, 4)
+                CurveChart(
+                    selected: model.profile, temperature: model.snapshot.controlTemperature,
+                    speed: model.profile == .automatic ? nil : model.snapshot.fans.map(\.fraction).max(),
+                    fan: model.snapshot.fans.first
+                )
+                .frame(height: 170)
+                .padding(.vertical, 4)
 
                 Picker("Fan curve", selection: Binding(get: { model.profile }, set: { model.select($0) })) {
                     ForEach(FanProfile.allCases) { profile in
@@ -37,9 +39,11 @@ struct FanCurveSettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
             } footer: {
                 if model.profile != .automatic {
-                    Text("Fans return to automatic control when Fan Control quits. Above \(Int(CurveController.safetyStart)) °C every curve speeds the fans up, so no setting can let your Mac overheat.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                    Text(
+                        "Fans return to automatic control when Fan Control quits. Above \(Int(CurveController.safetyStart)) °C every curve speeds the fans up, so no setting can let your Mac overheat."
+                    )
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
                 }
             }
         }
@@ -103,9 +107,10 @@ struct GeneralSettingsView: View {
                     }
                 } label: {
                     Text("Fan control helper")
-                    Text(model.helperInstalled
-                         ? "Installed. Lets Fan Control set fan speeds."
-                         : "Installed the first time you choose a fan curve.")
+                    Text(
+                        model.helperInstalled
+                            ? "Installed. Lets Fan Control set fan speeds."
+                            : "Installed the first time you choose a fan curve.")
                 }
             }
         }
@@ -113,7 +118,9 @@ struct GeneralSettingsView: View {
         .confirmationDialog("Uninstall the fan control helper?", isPresented: $confirmingUninstall) {
             Button("Uninstall", role: .destructive) { model.uninstallHelper() }
         } message: {
-            Text("Your fans will return to automatic control. Fan Control will ask to install the helper again the next time you choose a fan curve.")
+            Text(
+                "Your fans will return to automatic control. Fan Control will ask to install the helper again the next time you choose a fan curve."
+            )
         }
         .onAppear { model.refreshLoginItemStatus() }
     }
@@ -145,12 +152,14 @@ struct CurveChart: View {
         Chart {
             ForEach(Self.curves) { profile in
                 ForEach(samples(for: profile), id: \.temperature) { sample in
-                    LineMark(x: .value("Temperature", sample.temperature),
-                             y: .value("Fan speed", sample.speed * 100),
-                             series: .value("Curve", profile.name))
-                        .foregroundStyle(profile == selected ? Color.accentColor : Color.secondary.opacity(0.35))
-                        .lineStyle(StrokeStyle(lineWidth: profile == selected ? 2.5 : 1.25, lineCap: .round, lineJoin: .round))
-                        .interpolationMethod(.linear)
+                    LineMark(
+                        x: .value("Temperature", sample.temperature),
+                        y: .value("Fan speed", sample.speed * 100),
+                        series: .value("Curve", profile.name)
+                    )
+                    .foregroundStyle(profile == selected ? Color.accentColor : Color.secondary.opacity(0.35))
+                    .lineStyle(StrokeStyle(lineWidth: profile == selected ? 2.5 : 1.25, lineCap: .round, lineJoin: .round))
+                    .interpolationMethod(.linear)
                 }
             }
 

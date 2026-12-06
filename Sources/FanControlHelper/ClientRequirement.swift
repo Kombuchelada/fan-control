@@ -23,7 +23,8 @@ enum ClientRequirement {
         guard SecCodeCopyStaticCode(code, [], &staticCode) == errSecSuccess, let staticCode else { return nil }
         var info: CFDictionary?
         guard SecCodeCopySigningInformation(staticCode, SecCSFlags(rawValue: kSecCSSigningInformation), &info) == errSecSuccess,
-              let info = info as? [String: Any] else { return nil }
+            let info = info as? [String: Any]
+        else { return nil }
         return info[kSecCodeInfoTeamIdentifier as String] as? String
     }
 }
