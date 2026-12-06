@@ -12,6 +12,8 @@ A native macOS menu bar app for choosing how your Intel Mac's fans respond to he
   <img src="assets/settings.png" width="380" alt="The Fan Curve tab in Settings, charting each curve against the current temperature">
 </p>
 
+**Website:** [kombuchelada.github.io/fan-control](https://kombuchelada.github.io/fan-control/), with help for Intel Macs that run hot, slow down or get loud.
+
 | Curve | Behavior |
 | --- | --- |
 | **Automatic** | macOS manages the fans, as it does without this app. |

@@ -1,0 +1,40 @@
+{%- assign doc_key = page.source_path | default: page.path | split: "/" | last | remove: ".md" -%}
+{%- if page.url == "/" -%}
+  {%- assign title = site.name | append: ": " | append: site.tagline -%}
+{%- else -%}
+  {%- assign title = page.title | append: " | " | append: site.name -%}
+{%- endif -%}
+{%- if page.description -%}
+  {%- assign description = page.description -%}
+{%- elsif page.layout == "doc" and site.data.docs[doc_key] -%}
+  {%- assign description = site.data.docs[doc_key] -%}
+{%- elsif page.layout == "doc" -%}
+  {%- assign description = page.title | append: ". From the engineering notes of " | append: site.name | append: ", a fan control app for Intel Macs." -%}
+{%- else -%}
+  {%- assign description = site.description -%}
+{%- endif -%}
+{%- assign description = description | strip_newlines | strip -%}
+{%- assign canonical = page.url | absolute_url -%}
+{%- assign social = "/assets/social.png" | absolute_url -%}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{ title | escape }}</title>
+<meta name="description" content="{{ description | escape }}">
+<link rel="canonical" href="{{ canonical }}">
+<link rel="icon" type="image/png" href="{{ '/assets/app/icon.png' | relative_url }}">
+<link rel="apple-touch-icon" href="{{ '/assets/app/icon.png' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+<meta property="og:type" content="{% if page.url == '/' %}website{% else %}article{% endif %}">
+<meta property="og:site_name" content="{{ site.name | escape }}">
+<meta property="og:title" content="{{ title | escape }}">
+<meta property="og:description" content="{{ description | escape }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:image" content="{{ social }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ site.name | escape }}: {{ site.tagline | escape }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ title | escape }}">
+<meta name="twitter:description" content="{{ description | escape }}">
+<meta name="twitter:image" content="{{ social }}">

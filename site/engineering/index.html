@@ -1,0 +1,37 @@
+---
+title: How it was built
+description: >-
+  How a macOS fan control app was built by directing AI agents: the process, the evidence
+  required from real hardware, and the stories behind each fix.
+---
+{%- assign built = site.pages | where: "url", "/docs/how-this-was-built/" | first -%}
+{%- assign stories = site.pages | where_exp: "p", "p.url contains '/docs/stories/'" | sort: "title" -%}
+<p class="lede">{{ site.name }} was built by directing AI agents, with every fix checked on a real Intel Mac.</p>
+
+<p>The author decides what the app should do, finds where it falls short, demands evidence from the hardware and decides what ships. Claude Code, an AI coding agent, writes the code, the tests and the scripts. Each change starts as a GitHub issue with acceptance criteria and lands as a reviewed pull request.</p>
+
+{% if built -%}
+<p><a href="{{ built.url | relative_url }}"><strong>Read how this was built</strong></a>: {{ site.data.docs["how-this-was-built"] }}</p>
+{%- else -%}
+<p>The full write-up is on its way to the repository. Until then, the <a href="{{ site.repository }}/pulls?q=is%3Apr">pull requests</a> show the process: each one states what it changes, what it costs and what wasn't tested.</p>
+{%- endif %}
+
+<h2>Engineering stories</h2>
+<p>The bugs and features behind each release: the symptom, the evidence, the cause and the fix.</p>
+{% if stories.size > 0 -%}
+<ul class="cards">
+{%- for s in stories %}
+  {%- assign key = s.source_path | split: "/" | last | remove: ".md" %}
+  <li><a href="{{ s.url | relative_url }}">{{ s.title }}</a>{% if site.data.docs[key] %}<p>{{ site.data.docs[key] }}</p>{% endif %}</li>
+{%- endfor %}
+</ul>
+{%- else -%}
+<p>The stories are being written up. Meanwhile, each fix is described in its <a href="{{ site.repository }}/pulls?q=is%3Apr+is%3Amerged">merged pull request</a>.</p>
+{%- endif %}
+
+<h2>The code</h2>
+<ul>
+  <li><a href="{{ site.repository }}">The repository</a>, with a README that explains how the app, the root helper and the shared code fit together.</li>
+  <li><a href="{{ site.repository }}/blob/main/Sources/FanKit/FanProfile.swift">The fan curves</a>, defined in one Swift file.</li>
+  <li><a href="{{ site.repository }}/releases">Releases</a>, signed with a Developer ID and notarized by Apple.</li>
+</ul>

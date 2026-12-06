@@ -1,0 +1,17 @@
+# One-line summaries of the pages copied in from docs/, keyed by file name without ".md".
+# They are the pages' meta descriptions and the blurbs on /engineering/. A doc without an
+# entry here still gets a page and a generic description.
+how-this-was-built:
+  Built by directing AI agents. What the author decides, how fixes are proven on real hardware, and the process the agents work under.
+dark-wake-fan-surge:
+  The fans roared for a few seconds on every dark wake overnight. A timestamped log that keeps running across sleep found why.
+top-speed:
+  The fan maximum the SMC lists is only where macOS stops. Measuring how fast the fans of a 16-inch MacBook Pro really go.
+siri-quiets-the-fans:
+  Opening Siri dropped the fans to minimum, and the helper never brought them back, even at 100 °C.
+multi-user:
+  Logging out of one account handed the fans back to macOS while another account still wanted its curve.
+signed-releases:
+  Developer ID signing, notarization and an installer package, built with the Command Line Tools alone.
+CHANGELOG:
+  What changed in each release, newest first, with links to the downloads.

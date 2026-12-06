@@ -1,0 +1,39 @@
+# The site's settings. A rename is made here, and only here:
+# every page reads the name, tagline, repository and Homebrew command from these lines.
+# After changing name or tagline, regenerate the social image with
+# `swift scripts/make-social-image.swift` (it reads this file).
+name: Fan Control
+tagline: Keep your Intel Mac cool and fast
+repository: https://github.com/Kombuchelada/fan-control
+brew_install: brew install --cask kombuchelada/tap/fan-control
+
+# Where the site is served. These follow the repository's owner and name on GitHub Pages.
+url: https://kombuchelada.github.io
+baseurl: /fan-control
+
+# One sentence for search results and link previews, used when a page doesn't set its own.
+description: >-
+  A free menu bar app for Intel Macs that lets you choose how the fans respond to heat,
+  from near-silent to full speed, with live temperatures and fan speeds.
+
+lang: en
+permalink: pretty
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+
+plugins:
+  - jekyll-sitemap
+
+# docs/ and CHANGELOG.md are copied in from the repository by scripts/stage-site.sh.
+defaults:
+  - scope: { path: "" }
+    values: { layout: page }
+  - scope: { path: "docs" }
+    values: { layout: doc }
+  - scope: { path: "changelog" }
+    values: { layout: doc }
+
+exclude:
+  - README.md
