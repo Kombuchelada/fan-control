@@ -103,7 +103,7 @@ While a curve is active, the menu bar icon is filled in. Choose **Automatic** to
 
 - Above 90 °C every curve ramps toward full speed, reaching it at 97 °C, whatever the chosen curve says.
 - Fans go back to automatic control when no running copy of the app wants a curve (for example after it quits or crashes), when the helper is stopped, and at every boot.
-- If no temperature can be read, the helper runs the fans at full speed.
+- If no temperature can be read for 10 seconds, the helper runs the fans at full speed. Shorter gaps, like the moment after every wake when the SMC reports no valid temperatures, keep the fans at the speed they had.
 - Target speeds are always clamped to each fan's own minimum and top speed.
 - If something else changes a fan's speed while a curve is active, the helper sets it back after a few seconds. macOS does this when Siri opens, to quiet the fans for about five seconds; the helper allows that pause, then returns to the curve. Above 90 °C it doesn't wait.
 
@@ -129,7 +129,7 @@ Fan speeds and temperatures live in the Mac's System Management Controller (SMC)
 - **`FanControl`**: the menu bar app (AppKit `NSStatusItem` and `NSMenu`; SwiftUI and Swift Charts for Settings). It reads sensors directly from the SMC.
 - **`FanControlHelper`**: a small root LaunchDaemon (`app.fancontrol.helper`). It runs the control loop once a second, and it accepts XPC connections only from the Fan Control app: one signed by the same Developer ID team as the helper, or, for builds from source, one signed as `app.fancontrol.FanControl`. The app installs it with the standard macOS administrator prompt.
 - **`FanKit`**: shared code: SMC access, sensors, the curve definitions and the curve controller.
-- **`fanctl`**: a diagnostic command line tool: `fanctl status`, `fanctl keys [prefix]`, `sudo fanctl set <fan> <rpm>`, `sudo fanctl auto` and `sudo fanctl top-speed`.
+- **`fanctl`**: a diagnostic command line tool: `fanctl status`, `fanctl keys [prefix]`, `fanctl watch [seconds]` (a timestamped log of temperatures and each fan's mode, target and speed, kept across sleep), `sudo fanctl set <fan> <rpm>`, `sudo fanctl auto` and `sudo fanctl top-speed`.
 
 Each curve maps temperature to a speed between a fan's minimum and its top speed. The input is the hotter of the CPU and GPU die temperatures. Each curve also sets how quickly the fans respond:
 

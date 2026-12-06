@@ -95,6 +95,21 @@ import Testing
         #expect(spike < 0.3)
     }
 
+    @Test func briefMissingReadingsHoldTheSpeedThenFailSafe() {
+        var c = controller()
+        _ = c.update(temperature: 60, interval: 1) // 0.5
+        // Waking: the first missing sample comes after a long (capped) interval asleep.
+        #expect(c.update(temperature: nil, interval: 5) == 0.5)
+        for _ in 0..<9 { #expect(c.update(temperature: nil, interval: 1) == 0.5) }
+        #expect(c.update(temperature: nil, interval: 1) == 1)
+        #expect(abs(c.update(temperature: 60, interval: 1) - 0.5) < 1e-9)
+    }
+
+    @Test func noReadingYetFailsSafeAtOnce() {
+        var c = controller()
+        #expect(c.update(temperature: nil, interval: 1) == 1)
+    }
+
     @Test func safetyOverridesQuietCurves() {
         var c = CurveController(curve: FanCurve(points: [.init(0, 0)],
                                                 response: .init(riseSmoothing: 30, fallSmoothing: 30, hysteresis: 0, rampUp: 0.01, rampDown: 0.01)))

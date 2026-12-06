@@ -111,14 +111,19 @@ final class FanService {
         lastTick = now
 
         let snapshot = ThermalSensors.read(smc)
-        // Without a temperature reading, fail safe: full speed.
-        let speed = snapshot.controlTemperature.map { controller.update(temperature: $0, interval: interval) } ?? 1
+        let temperature = snapshot.controlTemperature
+        let wasFailingSafe = controller.isFailingSafe
+        // Briefly unreadable temperatures (as on every wake) hold the speed; lasting ones fail safe.
+        let speed = controller.update(temperature: temperature, interval: interval)
         self.controller = controller
+        if controller.isFailingSafe, !wasFailingSafe {
+            log.error("No temperature readings; running the fans at full speed until they return")
+        }
 
         // When Siri opens, macOS quiets the fans for a few seconds by dropping their targets,
         // leaving them forced. Allow the same pause, then go back to the curve, unless it's
         // too hot to wait.
-        let hot = (snapshot.controlTemperature ?? .infinity) >= CurveController.safetyStart
+        let hot = temperature.map { $0 >= CurveController.safetyStart } ?? controller.isFailingSafe
         if quietTicks > 0 {
             quietTicks -= 1
             if quietTicks > 0, !hot { return }
