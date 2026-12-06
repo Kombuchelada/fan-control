@@ -177,7 +177,7 @@ To measure another model, choose **Automatic**, then run `sudo .build/debug/fanc
 
 ## How this was built
 
-I built Fan Control by directing AI agents, not by writing the code by hand. Claude Code, run inside T3 Code, wrote the code, tests and scripts. My part is deciding what the app should do, finding where it falls short, and deciding what ships.
+I built Fan Control by directing AI agents, not by writing the code by hand. Claude Code, run inside [T3 Code](https://github.com/pingdotgg/t3code), wrote the code, tests and scripts. My part is deciding what the app should do, finding where it falls short, and deciding what ships.
 
 - **Trade-offs.** Each PR states what a change costs, and I decide whether to accept it. For example, the 16-inch MacBook Pro's fans run past macOS's listed maximum but stop at 7,600 rpm, short of the measured 7,797, so both fans can hold their targets.
 - **Bugs found in use.** Most bugs fixed so far showed up on my 2019 16-inch MacBook Pro, such as fans roaring on every dark wake overnight and fans stuck at minimum after Siri opened.
