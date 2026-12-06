@@ -6,6 +6,8 @@
 
 A native macOS menu bar app for choosing how your Intel Mac's fans respond to heat. Pick a fan curve from the menu bar, from near-silent to full blast, and see live temperatures and fan speeds at a glance.
 
+<img src="assets/demo.gif" width="292" alt="Choosing Full Speed from the Fan Control menu. The fan icon in the menu bar fills in, the check mark moves from Automatic to Full Speed, and both fans climb from about 1,800 rpm to over 6,900 rpm.">
+
 <p>
   <img src="assets/menu.png" width="292" alt="The Fan Control menu, showing temperatures, fan speeds and the five fan curves">
   &nbsp;
