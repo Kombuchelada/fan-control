@@ -102,15 +102,17 @@ struct GeneralSettingsView: View {
 
             Section {
                 LabeledContent {
-                    if model.helperInstalled {
+                    switch step {
+                    case .ready, .removeLegacy:
                         Button("Uninstall…") { confirmingUninstall = true }
+                    case .awaitApproval:
+                        Button("Open Login Items…") { model.openLoginItemsSettings() }
+                    case .register, .reinstallApp:
+                        EmptyView()
                     }
                 } label: {
                     Text("Fan control helper")
-                    Text(
-                        model.helperInstalled
-                            ? "Installed. Lets Fan Control set fan speeds."
-                            : "Installed the first time you choose a fan curve.")
+                    Text(helperDescription)
                 }
             }
         }
@@ -119,10 +121,25 @@ struct GeneralSettingsView: View {
             Button("Uninstall", role: .destructive) { model.uninstallHelper() }
         } message: {
             Text(
-                "Your fans will return to automatic control. Fan Control will ask to install the helper again the next time you choose a fan curve."
+                "Your fans will return to automatic control. Fan Control will install the helper again the next time you choose a fan curve."
             )
         }
-        .onAppear { model.refreshLoginItemStatus() }
+        .onAppear {
+            model.refreshLoginItemStatus()
+            model.refreshHelper()
+        }
+    }
+
+    private var step: HelperInstallation.Step { model.helperInstallation.nextStep }
+
+    private var helperDescription: String {
+        switch step {
+        case .register: "Installed the first time you choose a fan curve."
+        case .awaitApproval: "Waiting for you to turn on Fan Control in System Settings › \(HelperClient.loginItemsLocation)."
+        case .ready: "Installed. Lets Fan Control set fan speeds."
+        case .removeLegacy: "Installed by an earlier version. Fan Control replaces it the next time you choose a fan curve."
+        case .reinstallApp: "Missing from this copy of Fan Control. Download and install Fan Control again."
+        }
     }
 }
 

@@ -18,11 +18,14 @@ swift build -c release --product FanControlHelper
 BIN="$(swift build -c release --show-bin-path)"
 
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Library/LaunchServices"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Library/LaunchServices" \
+    "$APP/Contents/Library/LaunchDaemons"
 cp "$BIN/FanControl" "$APP/Contents/MacOS/FanControl"
 cp "$BIN/FanControlHelper" "$APP/Contents/Library/LaunchServices/$HELPER_ID"
+# The app registers the helper with SMAppService.daemon(plistName:), which looks here.
+cp "Resources/LaunchDaemons/$HELPER_ID.plist" "$APP/Contents/Library/LaunchDaemons/"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
-cp Resources/AppIcon.icns Resources/helper-tool.sh "Resources/$HELPER_ID.plist" "$APP/Contents/Resources/"
+cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
 # The helper only accepts XPC connections from a client signed as $APP_ID and, when

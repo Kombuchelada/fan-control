@@ -1,5 +1,6 @@
 import AppKit
 import FanKit
+import ServiceManagement
 import os
 
 private let log = Logger(subsystem: HelperConstants.appIdentifier, category: "helper")
@@ -8,6 +9,10 @@ enum HelperClientError: LocalizedError {
     case unreachable(String)
     case helper(String)
     case installFailed(String)
+    case removeFailed(String)
+    /// The helper is registered, but an administrator hasn't allowed it in System Settings yet.
+    case needsApproval
+    case missingFromApp
     case cancelled
 
     var errorDescription: String? {
@@ -15,31 +20,43 @@ enum HelperClientError: LocalizedError {
         case .unreachable(let detail): "Fan Control couldn’t reach its helper. \(detail)"
         case .helper(let message): message
         case .installFailed(let message): "The helper couldn’t be installed. \(message)"
+        case .removeFailed(let message): "The helper couldn’t be removed. \(message)"
+        case .needsApproval: "The helper is waiting for your approval in System Settings."
+        case .missingFromApp: "This copy of Fan Control is missing its helper. Download and install Fan Control again."
         case .cancelled: nil
         }
     }
 }
 
-/// Talks to the privileged helper over XPC, and installs or removes it.
+/// Talks to the privileged helper over XPC, and registers or removes it.
 @MainActor
 final class HelperClient {
     private var connection: NSXPCConnection?
+    private let daemon = SMAppService.daemon(plistName: HelperConstants.helperPlistName)
 
     /// Called when the helper restarted unexpectedly and has dropped the curve it was following.
     var onInterrupted: (() -> Void)?
 
-    var isInstalled: Bool {
-        FileManager.default.fileExists(atPath: HelperConstants.installedHelperPath)
-            && FileManager.default.fileExists(atPath: HelperConstants.installedPlistPath)
+    var installation: HelperInstallation {
+        HelperInstallation(registration: registration, legacyInstalled: legacyInstalled)
+    }
+
+    private var registration: HelperInstallation.Registration {
+        switch daemon.status {
+        case .notRegistered: .notRegistered
+        case .requiresApproval: .requiresApproval
+        case .enabled: .enabled
+        case .notFound: .notFound
+        @unknown default: .notFound
+        }
+    }
+
+    private var legacyInstalled: Bool {
+        FileManager.default.fileExists(atPath: HelperConstants.legacyHelperPath)
+            || FileManager.default.fileExists(atPath: HelperConstants.legacyPlistPath)
     }
 
     // MARK: Requests
-
-    /// The installed helper's version, or nil if it isn't running or reachable.
-    func installedVersion() async -> String? {
-        guard isInstalled else { return nil }
-        return try? await call { helper, reply in helper.version(reply: reply) }
-    }
 
     func follow(_ curve: FanCurve) async throws {
         let data = try JSONEncoder().encode(curve)
@@ -48,7 +65,7 @@ final class HelperClient {
     }
 
     func restoreAutomatic() async {
-        guard connection != nil || isInstalled else { return }
+        guard connection != nil || legacyInstalled || registration == .enabled else { return }
         _ = try? await call { (helper: FanHelperProtocol, reply: @escaping @Sendable (String?) -> Void) in
             helper.restoreAutomatic(reply: reply)
         }
@@ -84,6 +101,11 @@ final class HelperClient {
         return connection
     }
 
+    private func disconnect() {
+        connection?.invalidate()
+        connection = nil
+    }
+
     private func call<T: Sendable>(_ body: @escaping (FanHelperProtocol, @escaping @Sendable (T) -> Void) -> Void) async throws -> T {
         let connection = makeConnection()
         return try await withCheckedThrowingContinuation { continuation in
@@ -101,25 +123,64 @@ final class HelperClient {
 
     // MARK: Installation
 
-    /// Installs (or updates) the helper. Shows the system administrator prompt.
-    func install() throws {
-        connection?.invalidate()
-        connection = nil
-        try runPrivileged("install", prompt: "Fan Control needs to install a helper to change fan speeds.")
-    }
-
-    func uninstall() throws {
-        restoreAutomaticSynchronously()
-        connection?.invalidate()
-        connection = nil
-        try runPrivileged("uninstall", prompt: "Fan Control wants to remove its fan control helper.")
-    }
-
-    private func runPrivileged(_ action: String, prompt: String) throws {
-        guard let script = Bundle.main.path(forResource: "helper-tool", ofType: "sh") else {
-            throw HelperClientError.installFailed("The app bundle is missing its installer script. Rebuild the app with scripts/build.sh.")
+    /// Registers the helper's launch daemon. It doesn't run until an administrator allows it in
+    /// System Settings › General › Login Items; `installation` then reports it ready.
+    func register() throws {
+        disconnect()
+        do {
+            try daemon.register()
+        } catch {
+            // A first registration reports that launching was denied: it is waiting for approval.
+            let status = daemon.status
+            guard status == .requiresApproval || status == .enabled else {
+                log.error("Couldn’t register the helper: \(error.localizedDescription)")
+                throw HelperClientError.installFailed(error.localizedDescription)
+            }
         }
-        let command = ["/bin/sh", script, action, Bundle.main.bundlePath].map(\.shellQuoted).joined(separator: " ")
+        log.notice("Registered the helper: \(String(describing: self.registration), privacy: .public)")
+    }
+
+    /// Opens System Settings › General › Login Items, where the helper is allowed to run.
+    func openLoginItemsSettings() {
+        SMAppService.openSystemSettingsLoginItems()
+    }
+
+    /// Where System Settings lists the helper, as this version of macOS names it.
+    static var loginItemsLocation: String {
+        ProcessInfo.processInfo.isOperatingSystemAtLeast(.init(majorVersion: 15, minorVersion: 0, patchVersion: 0))
+            ? "General › Login Items & Extensions" : "General › Login Items"
+    }
+
+    /// Stops and deletes the helper an earlier version installed in /Library, so the registered
+    /// one can take its Mach service name. Shows the system administrator prompt.
+    func removeLegacy() throws {
+        disconnect()
+        try runPrivileged(Self.removeLegacyCommand, prompt: "Fan Control needs to replace the helper an earlier version installed.")
+    }
+
+    func uninstall() async throws {
+        restoreAutomaticSynchronously()
+        disconnect()
+        if legacyInstalled {
+            try runPrivileged(Self.removeLegacyCommand, prompt: "Fan Control wants to remove its fan control helper.")
+        }
+        guard registration == .enabled || registration == .requiresApproval else { return }
+        do {
+            // launchd stops the helper, which hands the fans back to macOS.
+            try await daemon.unregister()
+        } catch {
+            log.error("Couldn’t unregister the helper: \(error.localizedDescription)")
+            throw HelperClientError.removeFailed(error.localizedDescription)
+        }
+    }
+
+    /// Run as root. The helper returns the fans to automatic control when launchd stops it.
+    private static let removeLegacyCommand = [
+        "/bin/launchctl bootout system/\(HelperConstants.helperLabel) 2>/dev/null;",
+        "/bin/rm -f", HelperConstants.legacyHelperPath.shellQuoted, HelperConstants.legacyPlistPath.shellQuoted,
+    ].joined(separator: " ")
+
+    private func runPrivileged(_ command: String, prompt: String) throws {
         let source = "do shell script \(command.appleScriptQuoted) with prompt \(prompt.appleScriptQuoted) with administrator privileges"
         var errorInfo: NSDictionary?
         NSAppleScript(source: source)?.executeAndReturnError(&errorInfo)
@@ -127,8 +188,8 @@ final class HelperClient {
             // -128: the user clicked Cancel in the password prompt.
             if errorInfo[NSAppleScript.errorNumber] as? Int == -128 { throw HelperClientError.cancelled }
             let message = errorInfo[NSAppleScript.errorMessage] as? String ?? "Unknown error."
-            log.error("Privileged \(action) failed: \(message)")
-            throw HelperClientError.installFailed(message)
+            log.error("Privileged command failed: \(message)")
+            throw HelperClientError.removeFailed(message)
         }
     }
 }

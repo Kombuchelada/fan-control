@@ -13,10 +13,6 @@ final class ClientSession: NSObject, FanHelperProtocol, Sendable {
         self.user = user
     }
 
-    func version(reply: @escaping @Sendable (String) -> Void) {
-        reply(HelperConstants.helperVersion)
-    }
-
     func follow(curve: Data, reply: @escaping @Sendable (String?) -> Void) {
         service.queue.async { [self] in
             do {
@@ -57,6 +53,13 @@ final class ListenerDelegate: NSObject, NSXPCListenerDelegate {
     }
 }
 
+/// Tells one file at `path` from another put in its place, or nil if there is none.
+func fileIdentity(_ path: String) -> String? {
+    var info = stat()
+    guard stat(path, &info) == 0 else { return nil }
+    return "\(info.st_dev):\(info.st_ino):\(info.st_mtimespec.tv_sec).\(info.st_mtimespec.tv_nsec)"
+}
+
 guard getuid() == 0 else {
     FileHandle.standardError.write(Data("The fan control helper must run as root.\n".utf8))
     exit(1)
@@ -86,6 +89,22 @@ for sig in [SIGTERM, SIGINT, SIGHUP] {
     signalSources.append(source)
 }
 
+// The helper runs from inside the app bundle, and launchd keeps running this copy after the
+// app is updated. Once the file is replaced (or deleted), hand the fans back and exit: the next
+// request starts the new helper, and connected apps send their curves again when their
+// connection drops.
+let updateWatch = DispatchSource.makeTimerSource(queue: service.queue)
+if let executable = Bundle.main.executablePath, let original = fileIdentity(executable) {
+    updateWatch.schedule(deadline: .now() + 5, repeating: 5, leeway: .seconds(1))
+    updateWatch.setEventHandler {
+        guard fileIdentity(executable) != original else { return }
+        log.notice("The helper at \(executable, privacy: .public) was replaced; exiting so launchd starts the new one")
+        service.restoreAutomatic()
+        exit(0)
+    }
+    updateWatch.resume()
+}
+
 // When a different user comes to the screen (fast user switching, logging in or out),
 // their app's request takes priority.
 let consoleWatcher = ConsoleUser.watch(on: service.queue) {
@@ -100,5 +119,5 @@ let requirement = ClientRequirement.current
 listener.setConnectionCodeSigningRequirement(requirement)
 listener.delegate = delegate
 listener.resume()
-log.notice("Helper \(HelperConstants.helperVersion) listening; clients must satisfy: \(requirement, privacy: .public)")
+log.notice("Helper listening; clients must satisfy: \(requirement, privacy: .public)")
 dispatchMain()
