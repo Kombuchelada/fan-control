@@ -18,7 +18,9 @@ import Testing
         (.notFound, true, .reinstallApp),
     ])
     func nextStep(registration: HelperInstallation.Registration, legacyInstalled: Bool, expected: HelperInstallation.Step) {
-        #expect(HelperInstallation(registration: registration, legacyInstalled: legacyInstalled).nextStep == expected)
+        let installation = HelperInstallation(
+            registration: registration, legacyInstalled: legacyInstalled, registeredHelperIsCurrent: true)
+        #expect(installation.nextStep == expected)
     }
 
     /// After an update replaces the helper, its registration is made again; never one the

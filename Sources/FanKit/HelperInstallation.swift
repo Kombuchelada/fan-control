@@ -29,7 +29,7 @@ public struct HelperInstallation: Equatable, Sendable {
     /// rather than an earlier version's.
     public var registeredHelperIsCurrent: Bool
 
-    public init(registration: Registration, legacyInstalled: Bool, registeredHelperIsCurrent: Bool = true) {
+    public init(registration: Registration, legacyInstalled: Bool, registeredHelperIsCurrent: Bool) {
         self.registration = registration
         self.legacyInstalled = legacyInstalled
         self.registeredHelperIsCurrent = registeredHelperIsCurrent

@@ -184,13 +184,13 @@ final class HelperClient {
         }
         // Registering straight after unregistering can fail with "Operation not permitted" until
         // launchd catches up (developer.apple.com/forums/thread/783539).
-        for attempt in 1... {
+        for _ in 1...6 {
             try? await Task.sleep(for: .milliseconds(500))
             do {
-                return try register()
-            } catch  where attempt < 6 {
-            } catch {
+                try register()
                 return
+            } catch {
+                // register() has logged why; try again until the attempts run out.
             }
         }
     }
