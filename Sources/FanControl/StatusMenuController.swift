@@ -5,6 +5,7 @@ import FanKit
 @MainActor
 final class StatusMenuController: NSObject, NSMenuDelegate {
     private let model: AppModel
+    private let updater: Updater?
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let menu = NSMenu()
 
@@ -26,8 +27,9 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     }
     #endif
 
-    init(model: AppModel) {
+    init(model: AppModel, updater: Updater?) {
         self.model = model
+        self.updater = updater
         super.init()
         statusItem.behavior = []
         statusItem.autosaveName = "FanControlStatusItem"
@@ -81,6 +83,12 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         about.target = self
         about.image = NSImage(systemSymbolName: "info.circle", accessibilityDescription: nil)
         menu.addItem(about)
+        if updater != nil {
+            let update = NSMenuItem(title: "Check for Updates…", action: #selector(checkForUpdates), keyEquivalent: "")
+            update.target = self
+            update.image = NSImage(systemSymbolName: "arrow.down.circle", accessibilityDescription: nil)
+            menu.addItem(update)
+        }
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit Fan Control", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
@@ -153,6 +161,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         openSettings?()
     }
 
+    @objc private func checkForUpdates() {
+        updater?.checkForUpdates()
+    }
+
     @objc private func showAbout() {
         NSApp.activate()
         NSApp.orderFrontStandardAboutPanel(options: [
@@ -170,6 +182,9 @@ extension StatusMenuController: NSMenuItemValidation {
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
         if item.action == #selector(selectProfile(_:)) {
             return model.isSMCAvailable && !model.isApplying && !model.snapshot.fans.isEmpty
+        }
+        if item.action == #selector(checkForUpdates) {
+            return updater?.canCheckForUpdates ?? false
         }
         return true
     }

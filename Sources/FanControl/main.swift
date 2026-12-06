@@ -3,11 +3,13 @@ import AppKit
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let model = AppModel()
+    /// Nil in builds from source, which can't verify updates.
+    private let updater = Updater()
     private var statusMenu: StatusMenuController?
-    private lazy var settings = SettingsWindowController(model: model)
+    private lazy var settings = SettingsWindowController(model: model, updater: updater)
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let statusMenu = StatusMenuController(model: model)
+        let statusMenu = StatusMenuController(model: model, updater: updater)
         statusMenu.openSettings = { [weak self] in self?.settings.show() }
         model.onDisplayChange = { [weak statusMenu] in statusMenu?.update() }
         self.statusMenu = statusMenu

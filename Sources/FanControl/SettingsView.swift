@@ -91,6 +91,8 @@ struct SensorsSettingsView: View {
 /// "General" settings tab.
 struct GeneralSettingsView: View {
     @Bindable var model: AppModel
+    /// Nil in builds from source, which offer no updates.
+    let updater: Updater?
     @State private var confirmingUninstall = false
 
     var body: some View {
@@ -98,6 +100,9 @@ struct GeneralSettingsView: View {
             Section {
                 Toggle("Show temperature in menu bar", isOn: $model.showsTemperatureInMenuBar)
                 Toggle("Open at login", isOn: $model.opensAtLogin)
+                if let updater {
+                    Toggle("Check for updates automatically", isOn: Bindable(updater).automaticallyChecksForUpdates)
+                }
             }
 
             Section {
@@ -131,6 +136,7 @@ struct GeneralSettingsView: View {
         .onAppear {
             model.refreshLoginItemStatus()
             model.refreshHelper()
+            updater?.refresh()
         }
     }
 

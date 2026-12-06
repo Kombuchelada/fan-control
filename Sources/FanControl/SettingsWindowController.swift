@@ -6,12 +6,12 @@ import SwiftUI
 final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     private var model: AppModel?
 
-    convenience init(model: AppModel) {
+    convenience init(model: AppModel, updater: Updater?) {
         let tabs = NSTabViewController()
         tabs.tabStyle = .toolbar
         tabs.addTabViewItem(.pane("Fan Curve", symbol: "fan", FanCurveSettingsView(model: model)))
         tabs.addTabViewItem(.pane("Sensors", symbol: "thermometer.medium", SensorsSettingsView(model: model)))
-        tabs.addTabViewItem(.pane("General", symbol: "gearshape", GeneralSettingsView(model: model)))
+        tabs.addTabViewItem(.pane("General", symbol: "gearshape", GeneralSettingsView(model: model, updater: updater)))
 
         let window = NSWindow(contentViewController: tabs)
         window.styleMask = [.titled, .closable]
