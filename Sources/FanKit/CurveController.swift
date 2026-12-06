@@ -56,8 +56,9 @@ public struct CurveController: Sendable {
 
     private mutating func follow(temperature: Double, interval: Double) -> Double {
         let r = curve.response
-        let smoothed = Self.filter(smoothedTemperature, toward: temperature, interval: interval,
-                                   timeConstant: temperature > (smoothedTemperature ?? temperature) ? r.riseSmoothing : r.fallSmoothing)
+        let smoothed = Self.filter(
+            smoothedTemperature, toward: temperature, interval: interval,
+            timeConstant: temperature > (smoothedTemperature ?? temperature) ? r.riseSmoothing : r.fallSmoothing)
         smoothedTemperature = smoothed
         let safetyTemp = Self.filter(safetyTemperature, toward: temperature, interval: interval, timeConstant: 1.5)
         safetyTemperature = safetyTemp

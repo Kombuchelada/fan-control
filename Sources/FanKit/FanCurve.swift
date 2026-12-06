@@ -86,7 +86,8 @@ public struct FanCurve: Codable, Hashable, Sendable {
         let inRange = points.allSatisfy { (0...130).contains($0.temperature) && (0...1).contains($0.speed) }
         let monotonic = zip(points, points.dropFirst()).allSatisfy { $0.speed <= $1.speed }
         let r = response
-        let sane = [r.riseSmoothing, r.fallSmoothing, r.hysteresis].allSatisfy { (0...120).contains($0) }
+        let sane =
+            [r.riseSmoothing, r.fallSmoothing, r.hysteresis].allSatisfy { (0...120).contains($0) }
             && r.rampUp > 0 && r.rampDown > 0
         return inRange && monotonic && sane
     }

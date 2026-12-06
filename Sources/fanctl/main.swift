@@ -43,8 +43,10 @@ case "status":
     print("CPU      ", s.cpu.map { String(format: "%.1f °C", $0) } ?? "—")
     print("Graphics ", s.gpu.map { String(format: "%.1f °C", $0) } ?? "—")
     for fan in s.fans {
-        print(String(format: "%-9@ %5.0f rpm  (%4.0f–%4.0f)  %@", fan.name, fan.rpm, fan.minimumRPM, fan.maximumRPM,
-                     fan.isManual ? "forced" : "auto"), "target", smc.number(.fan(fan.index, "Tg")).map { String(Int($0)) } ?? "?")
+        print(
+            String(
+                format: "%-9@ %5.0f rpm  (%4.0f–%4.0f)  %@", fan.name, fan.rpm, fan.minimumRPM, fan.maximumRPM,
+                fan.isManual ? "forced" : "auto"), "target", smc.number(.fan(fan.index, "Tg")).map { String(Int($0)) } ?? "?")
     }
 case "keys":
     let prefix = args.first ?? ""
@@ -74,7 +76,10 @@ case "top-speed":
     for sig in [SIGINT, SIGTERM, SIGHUP] {
         signal(sig, SIG_IGN)
         let source = DispatchSource.makeSignalSource(signal: sig, queue: .global())
-        source.setEventHandler { restore(); exit(130) }
+        source.setEventHandler {
+            restore()
+            exit(130)
+        }
         source.resume()
         sources.append(source)
     }
@@ -107,11 +112,12 @@ case "top-speed":
             }
             let measured = settledSpeeds()
             let duty = fans.map { smc.number(.fan($0.index, "Dc")) }
-            print(String(format: "%.2f", factor).padding(toLength: 31, withPad: " ", startingAt: 0)
-                + zip(measured, duty).map { rpm, duty in
-                    (String(format: "%5.0f rpm", rpm) + (duty.map { String(format: "  %3.0f%% drive", $0 * 100) } ?? ""))
-                        .padding(toLength: 22, withPad: " ", startingAt: 0)
-                }.joined())
+            print(
+                String(format: "%.2f", factor).padding(toLength: 31, withPad: " ", startingAt: 0)
+                    + zip(measured, duty).map { rpm, duty in
+                        (String(format: "%5.0f rpm", rpm) + (duty.map { String(format: "  %3.0f%% drive", $0 * 100) } ?? ""))
+                            .padding(toLength: 22, withPad: " ", startingAt: 0)
+                    }.joined())
             fflush(stdout)
             // Stop once no fan gained at least half a percent over its best so far.
             let gained = zip(measured, best).contains { $0 > $1 * 1.005 }
@@ -136,9 +142,11 @@ case "client":
     let connection = NSXPCConnection(machServiceName: HelperConstants.helperLabel, options: .privileged)
     connection.remoteObjectInterface = NSXPCInterface(with: FanHelperProtocol.self)
     connection.resume()
-    guard let helper = connection.synchronousRemoteObjectProxyWithErrorHandler({ error in
-        fail("couldn’t reach the helper: \(error.localizedDescription)")
-    }) as? FanHelperProtocol else { fail("unexpected proxy") }
+    guard
+        let helper = connection.synchronousRemoteObjectProxyWithErrorHandler({ error in
+            fail("couldn’t reach the helper: \(error.localizedDescription)")
+        }) as? FanHelperProtocol
+    else { fail("unexpected proxy") }
     if let curve = profile.curve {
         helper.follow(curve: try JSONEncoder().encode(curve)) { message in if let message { fail(message) } }
     } else {

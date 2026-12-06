@@ -154,8 +154,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         NSApp.orderFrontStandardAboutPanel(options: [
             .credits: NSAttributedString(
                 string: "Quiet, balanced and performance fan curves for your Mac.",
-                attributes: [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
-                             .foregroundColor: NSColor.secondaryLabelColor]),
+                attributes: [
+                    .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
+                    .foregroundColor: NSColor.secondaryLabelColor,
+                ])
         ])
     }
 }

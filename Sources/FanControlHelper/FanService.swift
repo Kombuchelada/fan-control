@@ -141,7 +141,10 @@ final class FanService {
             // Rewrite when the target moves meaningfully, or when the fan is no longer where
             // we put it (waking from sleep, for one, returns it to automatic mode).
             if let written = lastWritten[fan.index], abs(written - rpm) < Self.rpmTolerance,
-               writer.isForced(fan: fan.index), !wasRetargeted(fan.index) { continue }
+                writer.isForced(fan: fan.index), !wasRetargeted(fan.index)
+            {
+                continue
+            }
             do {
                 try writer.setSpeed(fan: fan.index, rpm: rpm, limits: fan.minimumRPM...max(fan.minimumRPM, fan.maximumRPM))
                 lastWritten[fan.index] = rpm
@@ -154,7 +157,8 @@ final class FanService {
     /// Whether something else has given fan `index` a different target while leaving it forced.
     private func wasRetargeted(_ index: Int) -> Bool {
         guard let written = lastWritten[index], writer.isForced(fan: index),
-              let target = writer.target(fan: index) else { return false }
+            let target = writer.target(fan: index)
+        else { return false }
         return abs(target - written) >= Self.rpmTolerance
     }
 }

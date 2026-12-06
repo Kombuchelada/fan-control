@@ -1,10 +1,12 @@
 import Foundation
 import Testing
+
 @testable import FanKit
 
 @Suite struct FanCurveTests {
-    let curve = FanCurve(points: [.init(80, 1), .init(50, 0), .init(65, 0.5)],
-                         response: .init(riseSmoothing: 0, fallSmoothing: 0, hysteresis: 3, rampUp: 1, rampDown: 1))
+    let curve = FanCurve(
+        points: [.init(80, 1), .init(50, 0), .init(65, 0.5)],
+        response: .init(riseSmoothing: 0, fallSmoothing: 0, hysteresis: 3, rampUp: 1, rampDown: 1))
 
     @Test func interpolatesAndHoldsEnds() {
         #expect(curve.speed(at: 20) == 0)
@@ -63,9 +65,11 @@ import Testing
 
 @Suite struct CurveControllerTests {
     func controller(hysteresis: Double = 3, rampUp: Double = 1, rampDown: Double = 1, smoothing: Double = 0) -> CurveController {
-        CurveController(curve: FanCurve(
-            points: [.init(50, 0), .init(70, 1)],
-            response: .init(riseSmoothing: smoothing, fallSmoothing: smoothing, hysteresis: hysteresis, rampUp: rampUp, rampDown: rampDown)))
+        CurveController(
+            curve: FanCurve(
+                points: [.init(50, 0), .init(70, 1)],
+                response: .init(
+                    riseSmoothing: smoothing, fallSmoothing: smoothing, hysteresis: hysteresis, rampUp: rampUp, rampDown: rampDown)))
     }
 
     @Test func firstSampleJumpsStraightToCurve() {
@@ -75,9 +79,9 @@ import Testing
 
     @Test func hysteresisHoldsSpeedOnSmallDrops() {
         var c = controller(hysteresis: 3)
-        _ = c.update(temperature: 60, interval: 1)          // 0.5
-        #expect(abs(c.update(temperature: 58, interval: 1) - 0.5) < 1e-9) // within deadband
-        #expect(abs(c.update(temperature: 55, interval: 1) - 0.4) < 1e-9) // follows 55+3
+        _ = c.update(temperature: 60, interval: 1)  // 0.5
+        #expect(abs(c.update(temperature: 58, interval: 1) - 0.5) < 1e-9)  // within deadband
+        #expect(abs(c.update(temperature: 55, interval: 1) - 0.4) < 1e-9)  // follows 55+3
     }
 
     @Test func rampsAreRateLimited() {
@@ -97,7 +101,7 @@ import Testing
 
     @Test func briefMissingReadingsHoldTheSpeedThenFailSafe() {
         var c = controller()
-        _ = c.update(temperature: 60, interval: 1) // 0.5
+        _ = c.update(temperature: 60, interval: 1)  // 0.5
         // Waking: the first missing sample comes after a long (capped) interval asleep.
         #expect(c.update(temperature: nil, interval: 5) == 0.5)
         for _ in 0..<9 { #expect(c.update(temperature: nil, interval: 1) == 0.5) }
@@ -111,8 +115,10 @@ import Testing
     }
 
     @Test func safetyOverridesQuietCurves() {
-        var c = CurveController(curve: FanCurve(points: [.init(0, 0)],
-                                                response: .init(riseSmoothing: 30, fallSmoothing: 30, hysteresis: 0, rampUp: 0.01, rampDown: 0.01)))
+        var c = CurveController(
+            curve: FanCurve(
+                points: [.init(0, 0)],
+                response: .init(riseSmoothing: 30, fallSmoothing: 30, hysteresis: 0, rampUp: 0.01, rampDown: 0.01)))
         _ = c.update(temperature: 99, interval: 1)
         var speed = 0.0
         for _ in 0..<10 { speed = c.update(temperature: 99, interval: 1) }

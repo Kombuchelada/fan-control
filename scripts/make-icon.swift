@@ -2,9 +2,10 @@
 import AppKit
 
 func render(size: CGFloat) -> NSBitmapImageRep {
-    let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size), pixelsHigh: Int(size), bitsPerSample: 8,
-                               samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
-                               bytesPerRow: 0, bitsPerPixel: 0)!
+    let rep = NSBitmapImageRep(
+        bitmapDataPlanes: nil, pixelsWide: Int(size), pixelsHigh: Int(size), bitsPerSample: 8,
+        samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+        bytesPerRow: 0, bitsPerPixel: 0)!
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
     let s = size / 1024
@@ -23,10 +24,13 @@ func render(size: CGFloat) -> NSBitmapImageRep {
     path.fill()
     NSGraphicsContext.restoreGraphicsState()
 
-    NSGradient(colors: [NSColor(srgbRed: 0.36, green: 0.80, blue: 0.98, alpha: 1),
-                        NSColor(srgbRed: 0.10, green: 0.45, blue: 0.93, alpha: 1),
-                        NSColor(srgbRed: 0.07, green: 0.27, blue: 0.72, alpha: 1)],
-               atLocations: [0, 0.55, 1], colorSpace: .sRGB)!
+    NSGradient(
+        colors: [
+            NSColor(srgbRed: 0.36, green: 0.80, blue: 0.98, alpha: 1),
+            NSColor(srgbRed: 0.10, green: 0.45, blue: 0.93, alpha: 1),
+            NSColor(srgbRed: 0.07, green: 0.27, blue: 0.72, alpha: 1),
+        ],
+        atLocations: [0, 0.55, 1], colorSpace: .sRGB)!
         .draw(in: path, angle: -90)
 
     // Soft top highlight.
@@ -46,8 +50,9 @@ func render(size: CGFloat) -> NSBitmapImageRep {
         glyphShadow.shadowOffset = NSSize(width: 0, height: -8 * s)
         NSGraphicsContext.saveGraphicsState()
         glyphShadow.set()
-        let rect = NSRect(x: tile.midX - fan.size.width / 2, y: tile.midY - fan.size.height / 2,
-                          width: fan.size.width, height: fan.size.height)
+        let rect = NSRect(
+            x: tile.midX - fan.size.width / 2, y: tile.midY - fan.size.height / 2,
+            width: fan.size.width, height: fan.size.height)
         fan.draw(in: rect)
         NSGraphicsContext.restoreGraphicsState()
     }
