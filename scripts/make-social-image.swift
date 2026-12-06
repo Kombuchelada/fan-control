@@ -15,18 +15,22 @@ func setting(_ key: String) -> String {
 
 let name = setting("name")
 let tagline = setting("tagline") + "."
-let width = 1200, height = 630
+let width = 1200
+let height = 630
 
-let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height, bitsPerSample: 8,
-                           samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
-                           bytesPerRow: 0, bitsPerPixel: 0)!
+let rep = NSBitmapImageRep(
+    bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height, bitsPerSample: 8,
+    samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+    bytesPerRow: 0, bitsPerPixel: 0)!
 NSGraphicsContext.saveGraphicsState()
 NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
 let canvas = NSRect(x: 0, y: 0, width: width, height: height)
 
-NSGradient(colors: [NSColor(srgbRed: 0.05, green: 0.11, blue: 0.24, alpha: 1),
-                    NSColor(srgbRed: 0.03, green: 0.05, blue: 0.10, alpha: 1)])!
-    .draw(in: canvas, angle: -60)
+NSGradient(colors: [
+    NSColor(srgbRed: 0.05, green: 0.11, blue: 0.24, alpha: 1),
+    NSColor(srgbRed: 0.03, green: 0.05, blue: 0.10, alpha: 1),
+])!
+.draw(in: canvas, angle: -60)
 
 // The app icon, on the left.
 let icon = NSImage(contentsOf: root.appendingPathComponent("assets/icon.png"))!
@@ -45,11 +49,13 @@ func draw(_ text: String, size: CGFloat, weight: NSFont.Weight, alpha: CGFloat, 
         .draw(with: rect, options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
 }
 
-let textX: CGFloat = 440, textWidth: CGFloat = 700
+let textX: CGFloat = 440
+let textWidth: CGFloat = 700
 draw(name, size: 92, weight: .bold, alpha: 1, in: NSRect(x: textX, y: 380, width: textWidth, height: 150))
 draw(tagline, size: 46, weight: .semibold, alpha: 0.95, in: NSRect(x: textX, y: 200, width: textWidth, height: 170))
-draw("Free menu bar app · Intel Macs · macOS 14 and later", size: 28, weight: .regular, alpha: 0.8,
-     in: NSRect(x: textX, y: 120, width: textWidth, height: 50))
+draw(
+    "Free menu bar app · Intel Macs · macOS 14 and later", size: 28, weight: .regular, alpha: 0.8,
+    in: NSRect(x: textX, y: 120, width: textWidth, height: 50))
 
 NSGraphicsContext.restoreGraphicsState()
 let out = root.appendingPathComponent("site/assets/social.png")
