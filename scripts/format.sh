@@ -4,13 +4,15 @@
 #   scripts/format.sh --check   change nothing; fail if any file is misformatted (CI runs this)
 set -eu
 cd "$(dirname "$0")/.."
+PATHS="Package.swift Sources Tests scripts"
 
+# shellcheck disable=SC2086
 case "${1:-}" in
 "")
-    exec swift format format --in-place --parallel --recursive Package.swift Sources Tests scripts
+    exec swift format format --in-place --parallel --recursive $PATHS
     ;;
 --check)
-    exec swift format lint --strict --parallel --recursive Package.swift Sources Tests scripts
+    exec swift format lint --strict --parallel --recursive $PATHS
     ;;
 *)
     echo "usage: scripts/format.sh [--check]" >&2

@@ -31,6 +31,7 @@ All notable changes to Fan Control are listed here. The format follows [Keep a C
 
 - Retuned curves. Quiet, Balanced and Performance run as before at everyday temperatures, then climb into the extra speed when the Mac gets hot: Performance from 75 °C, Balanced from 89 °C and Quiet from 93 °C.
 - Other Macs keep the maximum speed macOS lists for their fans. Their curves reach that maximum at slightly lower temperatures than before and are otherwise unchanged.
+- Running fans faster than macOS does is louder and may wear them sooner. Choose **Automatic** to stay within the speeds macOS uses.
 
 ### Fixed
 
