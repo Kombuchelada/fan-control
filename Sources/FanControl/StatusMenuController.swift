@@ -20,6 +20,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     func runDebugSnapshotIfRequested() {
         DebugSnapshot.runIfRequested(statusItemMenu: menu, button: statusItem.button) { [weak self] in self?.openSettings?() }
     }
+
+    func runDebugDemoIfRequested() -> Bool {
+        DebugDemo.runIfRequested(menu: menu, button: statusItem.button) { [weak self] in self?.model.select($0) }
+    }
     #endif
 
     init(model: AppModel) {

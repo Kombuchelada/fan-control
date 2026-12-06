@@ -18,6 +18,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             statusMenu.runDebugSnapshotIfRequested()
             return
         }
+        // A demo recording drives the fans itself, so it skips restoring the saved curve.
+        if statusMenu.runDebugDemoIfRequested() { return }
         #endif
         Task { await model.restoreSavedProfile() }
     }
