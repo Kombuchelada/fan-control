@@ -133,6 +133,28 @@ Fan speeds and temperatures live in the Mac's System Management Controller (SMC)
 - **`FanKit`**: shared code: SMC access, sensors, the curve definitions and the curve controller.
 - **`fanctl`**: a diagnostic command line tool: `fanctl status`, `fanctl keys [prefix]`, `fanctl watch [seconds]` (a timestamped log of temperatures and each fan's mode, target and speed, kept across sleep), `sudo fanctl set <fan> <rpm>`, `sudo fanctl auto` and `sudo fanctl top-speed`.
 
+```mermaid
+flowchart LR
+    subgraph user ["Runs as you"]
+        app(["FanControl<br/>menu bar app"])
+        cli[/"fanctl<br/>command line tool"/]
+    end
+    subgraph root ["Runs as root"]
+        launchd{{"launchd"}}
+        helper[["FanControlHelper<br/>control loop, once a second"]]
+    end
+    smc[("SMC<br/>via IOKit")]
+    fankit>"FanKit: shared code,<br/>linked into all three programs"]
+
+    launchd -- "starts at boot" --> helper
+    app -- "XPC: a curve or Automatic,<br/>only if the caller meets<br/>the code-signing requirement" --> helper
+    helper -- "writes fan mode<br/>and target speeds" --> smc
+    app -. "reads temperatures<br/>and fan speeds" .-> smc
+    cli -. "reads; sets speeds with sudo" .-> smc
+```
+
+Only the helper and `sudo fanctl` write to the SMC. The app reads temperatures and fan speeds from it directly, and asks the helper for any change.
+
 Each curve maps temperature to a speed between a fan's minimum and its top speed. The input is the hotter of the CPU and GPU die temperatures. Each curve also sets how quickly the fans respond:
 
 - **Smoothing:** temperature changes are averaged over time, so brief spikes don't make the fans surge.
@@ -152,6 +174,23 @@ The first 60% of a curve's speed scale covers a fan's minimum to its listed maxi
 Running fans faster than macOS does is louder and may wear them sooner.
 
 To measure another model, choose **Automatic**, then run `sudo .build/debug/fanctl top-speed` after `swift build --product fanctl`. It steps every fan up from its listed maximum until its speed stops rising, which takes a minute or two and is loud, then returns the fans to automatic control.
+
+## How this was built
+
+I built Fan Control by directing AI agents, not by writing the code by hand. Claude Code, run inside [T3 Code](https://github.com/pingdotgg/t3code), wrote the code, tests and scripts. My part is deciding what the app should do, finding where it falls short, and deciding what ships.
+
+- **Trade-offs.** Each PR states what a change costs, and I decide whether to accept it. For example, the 16-inch MacBook Pro's fans run past macOS's listed maximum but stop at 7,600 rpm, short of the measured 7,797, so both fans can hold their targets.
+- **Bugs found in use.** Most bugs fixed so far showed up on my 2019 16-inch MacBook Pro, such as fans roaring on every dark wake overnight and fans stuck at minimum after Siri opened.
+- **Evidence from the hardware.** Fixes are checked on that Mac with `pmset` logs, `fanctl watch` captures across sleep, `fanctl top-speed` sweeps, and scripts that must fail against the old helper before they pass against the new one.
+- **The process.** Each change starts as a GitHub issue with acceptance criteria and agreed testing decisions ([#8](https://github.com/Kombuchelada/fan-control/issues/8)–[#12](https://github.com/Kombuchelada/fan-control/issues/12)). An orchestrator agent splits it into tickets for implementer agents, which work test-first in their own git worktrees. Separate agents review the code and audit the tests: each test must protect a real contract and fail without the fix, and the commit message records why under "Test gate". The result is a PR that I review and merge.
+
+More in [How this was built](docs/how-this-was-built.md), and the engineering stories behind the fixes:
+
+- [Fans surging on every dark wake](docs/stories/dark-wake-fan-surge.md)
+- [Measuring the fans' true top speed](docs/stories/top-speed.md)
+- [Siri quieting the fans, and the helper never restoring them](docs/stories/siri-quiets-the-fans.md)
+- [One user's app quitting dropped another user's curve](docs/stories/multi-user.md)
+- [Signed, notarized releases and an installer](docs/stories/signed-releases.md)
 
 ## Development
 
