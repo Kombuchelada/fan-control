@@ -56,9 +56,9 @@ brew install --cask kombuchelada/tap/fan-control
 ### Download
 
 1. Download **Fan-Control.pkg** from the [latest release](https://github.com/Kombuchelada/fan-control/releases/latest).
-2. Open it and follow the installer. It asks for your administrator password once, installs Fan Control in **Applications** along with the helper that sets fan speeds, and opens the app.
+2. Open it and follow the installer. It installs Fan Control in **Applications** and opens the app.
 
-Prefer not to use an installer? Download **Fan-Control.zip** instead, drag **Fan Control** into **Applications** and open it. Fan Control then asks for your password the first time you choose a fan curve.
+Prefer not to use an installer? Download **Fan-Control.zip** instead, drag **Fan Control** into **Applications** and open it.
 
 Releases, including the installer, are signed with a Developer ID and notarized by Apple.
 
@@ -84,9 +84,22 @@ You need the Xcode Command Line Tools; the full Xcode app isn't required. Apps y
 
 To build without installing, run `scripts/build.sh`. The app is written to `build/Fan Control.app`.
 
+macOS remembers where the app was when you allowed its helper, so choose your first fan curve from the copy in `/Applications`, not from `build/`. Builds from source are ad-hoc signed, and it hasn't been confirmed yet that macOS runs an ad-hoc signed helper this way. If curves still don't work after you allow the helper, sign the build with a certificate from your Apple developer account, such as `SIGN_IDENTITY="Apple Development: …" scripts/build.sh --install`.
+
+### Allowing the helper
+
+Fan Control sets fan speeds through a small helper that runs from inside the app (see [How it works](#how-it-works)). The first time you choose a fan curve, macOS asks you to allow it, however you installed the app:
+
+1. Click **Open System Settings** in the alert Fan Control shows. (Later, **Settings… → General → Open Login Items…** does the same.)
+2. Under **Allow in the Background**, turn on **Fan Control**. This is in **General → Login Items & Extensions** (**General → Login Items** on macOS 14), and macOS asks for an administrator password.
+
+The curve you chose starts as soon as you allow it. You only do this once.
+
+**Updating from Fan Control 1.1.1 or earlier,** which installed the helper in `/Library` instead: the installer package removes the old helper for you. Otherwise Fan Control asks for your administrator password once, to remove it, and then for the approval above. Until then the old helper keeps your curve running.
+
 ## Using it
 
-**Choose a fan curve.** Click the fan icon in the menu bar and pick a curve. The first time you choose anything other than Automatic, macOS asks for an administrator password. Fan Control needs it to install a small helper that sets fan speeds (see [How it works](#how-it-works)). After that, switching curves is instant.
+**Choose a fan curve.** Click the fan icon in the menu bar and pick a curve. The first time you choose anything other than Automatic, macOS asks you to allow Fan Control's helper (see [Allowing the helper](#allowing-the-helper)). After that, switching curves is instant.
 
 While a curve is active, the menu bar icon is filled in. Choose **Automatic** to hand the fans back to macOS.
 
@@ -121,7 +134,9 @@ If you installed with Homebrew, run `brew uninstall --zap --cask fan-control`. O
 2. Quit Fan Control and delete it from `/Applications`.
 3. If you used the installer, you can also remove its receipt: `sudo pkgutil --forget app.fancontrol.FanControl.pkg`.
 
-If you've already deleted the app, remove the helper from Terminal:
+If you delete the app without uninstalling the helper first, the helper notices within a few seconds, hands the fans back to macOS and stops; it can't start again without the app.
+
+If you installed Fan Control 1.1.1 or earlier and have already deleted the app, remove its helper from Terminal:
 
 ```sh
 sudo launchctl bootout system/app.fancontrol.helper
@@ -133,7 +148,7 @@ sudo rm /Library/PrivilegedHelperTools/app.fancontrol.helper /Library/LaunchDaem
 Fan speeds and temperatures live in the Mac's System Management Controller (SMC). Anyone can read them, but only root can change them, so the project has four parts:
 
 - **`FanControl`**: the menu bar app (AppKit `NSStatusItem` and `NSMenu`; SwiftUI and Swift Charts for Settings). It reads sensors directly from the SMC.
-- **`FanControlHelper`**: a small root LaunchDaemon (`app.fancontrol.helper`). It runs the control loop once a second, and it accepts XPC connections only from the Fan Control app: one signed by the same Developer ID team as the helper, or, for builds from source, one signed as `app.fancontrol.FanControl`. The app installs it with the standard macOS administrator prompt.
+- **`FanControlHelper`**: a small root LaunchDaemon (`app.fancontrol.helper`). It runs the control loop once a second, and it accepts XPC connections only from the Fan Control app: one signed by the same Developer ID team as the helper, or, for builds from source, one signed as `app.fancontrol.FanControl`. It runs from inside the app bundle: the app registers it with `SMAppService`, and you allow it once in System Settings.
 - **`FanKit`**: shared code: SMC access, sensors, the curve definitions and the curve controller.
 - **`fanctl`**: a diagnostic command line tool: `fanctl status`, `fanctl keys [prefix]`, `fanctl watch [seconds]` (a timestamped log of temperatures and each fan's mode, target and speed, kept across sleep), `sudo fanctl set <fan> <rpm>`, `sudo fanctl auto` and `sudo fanctl top-speed`.
 
@@ -210,7 +225,7 @@ swift scripts/make-icon.swift   # regenerate Resources/AppIcon.icns
 ```
 
 - CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the format check, builds every product, runs the tests and assembles the app on every pull request and push to `main`.
-- If you change the helper or its launchd plist, bump `HelperConstants.helperVersion` so the app reinstalls it.
+- The helper's launchd plist is `Resources/LaunchDaemons/app.fancontrol.helper.plist`; `scripts/build.sh` puts it in the app's `Contents/Library/LaunchDaemons`, where `SMAppService` looks for it. There is no helper version to bump: when the app is replaced, the running helper exits within a few seconds and launchd starts the new one on the next request.
 - Debug builds can save their own menu and Settings window as PNGs, which is handy for checking layout without screen-recording permission. Run the debug binary from inside an app bundle with `FANCONTROL_SNAPSHOT=/some/dir`.
 
 ### Signed, notarized releases
@@ -231,7 +246,7 @@ NOTARY_PROFILE=<profile> scripts/package.sh
 
 This signs the app and helper with the hardened runtime, submits the zip to Apple, staples the notarization ticket to the app, and re-zips it. It then wraps the app in `build/Fan-Control.pkg` with `scripts/make-pkg.sh`, which is signed with the Developer ID Installer certificate, notarized and stapled. Attach both files to a GitHub release.
 
-The installer copies the app into `/Applications` (never into another copy elsewhere), then its `postinstall` script (`Resources/pkg/postinstall`) installs the helper and opens the app for the user at the screen. It refuses to install on Apple silicon or before macOS 14.
+The installer copies the app into `/Applications` (never into another copy elsewhere), then its `postinstall` script (`Resources/pkg/postinstall`) removes a helper installed by Fan Control 1.1.1 or earlier and opens the app for the user at the screen. It refuses to install on Apple silicon or before macOS 14.
 
 Once the release is published, update the Homebrew cask:
 
