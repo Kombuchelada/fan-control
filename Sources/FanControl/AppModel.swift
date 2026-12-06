@@ -13,7 +13,8 @@ final class AppModel {
     private(set) var profile: FanProfile = .automatic
     private(set) var snapshot = ThermalSnapshot()
     private(set) var helperInstallation: HelperInstallation
-    /// True while a profile change is waiting on the helper or the password prompt.
+    /// True while a profile change or uninstall is waiting on the helper, the password prompt
+    /// or the approval alert.
     private(set) var isApplying = false
     /// A curve chosen while the helper waited for approval, applied as soon as it is allowed.
     @ObservationIgnored private var pendingProfile: FanProfile?
@@ -41,6 +42,7 @@ final class AppModel {
     private enum Keys {
         static let profile = "FanProfile"
         static let showsTemperature = "ShowsTemperatureInMenuBar"
+        static let offeredLegacyReplacement = "OfferedLegacyHelperReplacement"
     }
 
     init() {
@@ -102,10 +104,13 @@ final class AppModel {
             await restore(saved)
         case .removeLegacy:
             // Fan Control 1.1.1 or earlier installed the running helper. It keeps the curve going
-            // until it is replaced, which asks for the password once; users on Automatic are
-            // asked when they next choose a curve.
+            // until it is replaced, which asks for the password. Launch asks only once; after a
+            // Cancel, and for users on Automatic, it is asked when they next choose a curve.
             await restore(saved)
-            if saved.curve != nil { select(saved) }
+            if saved.curve != nil, !UserDefaults.standard.bool(forKey: Keys.offeredLegacyReplacement) {
+                UserDefaults.standard.set(true, forKey: Keys.offeredLegacyReplacement)
+                select(saved)
+            }
         case .register:
             // The installer removed an earlier version's helper: set this one up rather than
             // quietly dropping the curve.
@@ -149,7 +154,7 @@ final class AppModel {
             }
             do {
                 if newProfile.curve != nil { try ensureHelper() }
-                try await send(newProfile)
+                try await sendWhileHelperStarts(newProfile)
                 profile = newProfile
                 UserDefaults.standard.set(newProfile.rawValue, forKey: Keys.profile)
             } catch HelperClientError.cancelled {
@@ -158,6 +163,18 @@ final class AppModel {
                 askForApproval(toStart: newProfile)
             } catch {
                 present(error, couldnt: "switch to \(newProfile.name)")
+            }
+        }
+    }
+
+    /// `send`, retried for a few seconds while the helper can't be reached: launchd may take a
+    /// moment to load a helper that was just registered or allowed.
+    private func sendWhileHelperStarts(_ profile: FanProfile) async throws {
+        for attempt in 1... {
+            do {
+                return try await send(profile)
+            } catch HelperClientError.unreachable where attempt < 20 {
+                try await Task.sleep(for: .milliseconds(150))
             }
         }
     }
@@ -232,8 +249,15 @@ final class AppModel {
     }
 
     func uninstallHelper() {
+        guard !isApplying else { return }
+        isApplying = true
         pendingProfile = nil
         Task {
+            defer {
+                isApplying = false
+                refreshHelper()
+                onDisplayChange?()
+            }
             do {
                 try await helper.uninstall()
                 profile = .automatic
@@ -242,8 +266,6 @@ final class AppModel {
             } catch {
                 present(error, couldnt: "remove the helper")
             }
-            refreshHelper()
-            onDisplayChange?()
         }
     }
 

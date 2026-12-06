@@ -101,18 +101,22 @@ struct GeneralSettingsView: View {
             }
 
             Section {
-                LabeledContent {
-                    switch step {
-                    case .ready, .removeLegacy:
-                        Button("Uninstall…") { confirmingUninstall = true }
-                    case .awaitApproval:
+                switch model.helperInstallation.nextStep {
+                case .register:
+                    helperRow("Installed the first time you choose a fan curve.")
+                case .awaitApproval:
+                    helperRow("Waiting for you to turn on Fan Control in System Settings › \(HelperClient.loginItemsLocation).") {
                         Button("Open Login Items…") { model.openLoginItemsSettings() }
-                    case .register, .reinstallApp:
-                        EmptyView()
+                        uninstallButton
                     }
-                } label: {
-                    Text("Fan control helper")
-                    Text(helperDescription)
+                case .ready:
+                    helperRow("Installed. Lets Fan Control set fan speeds.") { uninstallButton }
+                case .removeLegacy:
+                    helperRow("Installed by an earlier version. Fan Control replaces it the next time you choose a fan curve.") {
+                        uninstallButton
+                    }
+                case .reinstallApp:
+                    helperRow("Missing from this copy of Fan Control. \(HelperClientError.reinstallAdvice)")
                 }
             }
         }
@@ -130,16 +134,18 @@ struct GeneralSettingsView: View {
         }
     }
 
-    private var step: HelperInstallation.Step { model.helperInstallation.nextStep }
-
-    private var helperDescription: String {
-        switch step {
-        case .register: "Installed the first time you choose a fan curve."
-        case .awaitApproval: "Waiting for you to turn on Fan Control in System Settings › \(HelperClient.loginItemsLocation)."
-        case .ready: "Installed. Lets Fan Control set fan speeds."
-        case .removeLegacy: "Installed by an earlier version. Fan Control replaces it the next time you choose a fan curve."
-        case .reinstallApp: "Missing from this copy of Fan Control. Download and install Fan Control again."
+    private func helperRow(_ description: String, @ViewBuilder buttons: () -> some View = { EmptyView() }) -> some View {
+        LabeledContent {
+            HStack { buttons() }
+        } label: {
+            Text("Fan control helper")
+            Text(description)
         }
+    }
+
+    private var uninstallButton: some View {
+        Button("Uninstall…") { confirmingUninstall = true }
+            .disabled(model.isApplying)
     }
 }
 

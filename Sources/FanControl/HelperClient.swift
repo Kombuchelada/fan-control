@@ -22,10 +22,12 @@ enum HelperClientError: LocalizedError {
         case .installFailed(let message): "The helper couldn’t be installed. \(message)"
         case .removeFailed(let message): "The helper couldn’t be removed. \(message)"
         case .needsApproval: "The helper is waiting for your approval in System Settings."
-        case .missingFromApp: "This copy of Fan Control is missing its helper. Download and install Fan Control again."
+        case .missingFromApp: "This copy of Fan Control is missing its helper. \(Self.reinstallAdvice)"
         case .cancelled: nil
         }
     }
+
+    static let reinstallAdvice = "Download and install Fan Control again."
 }
 
 /// Talks to the privileged helper over XPC, and registers or removes it.
@@ -47,7 +49,8 @@ final class HelperClient {
         case .requiresApproval: .requiresApproval
         case .enabled: .enabled
         case .notFound: .notFound
-        @unknown default: .notFound
+        // A status newer than this app: registering again either works or reports macOS's own error.
+        @unknown default: .notRegistered
         }
     }
 
