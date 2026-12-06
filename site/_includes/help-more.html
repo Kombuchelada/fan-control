@@ -1,0 +1,11 @@
+<aside class="more" aria-labelledby="more-heading">
+  <h2 id="more-heading">More on hot, slow and loud Macs</h2>
+  <ul>
+  {%- assign help = site.pages | where_exp: "p", "p.url contains '/help/'" | where_exp: "p", "p.url != '/help/'" | sort: "order" %}
+  {%- for p in help %}
+    {%- unless p.url == page.url %}
+    <li><a href="{{ p.url | relative_url }}">{{ p.title }}</a></li>
+    {%- endunless %}
+  {%- endfor %}
+  </ul>
+</aside>

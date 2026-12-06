@@ -1,0 +1,10 @@
+- name: Automatic
+  behavior: macOS manages the fans, as it does without the app.
+- name: Quiet
+  behavior: Minimum speed until 62 °C, then an unhurried ramp. Brief load spikes go unheard.
+- name: Balanced
+  behavior: A gentle ramp from 52 °C, with smoothing so the fans don't hunt up and down.
+- name: Performance
+  behavior: Ramps early and fast to keep the CPU cool enough to hold its boost speed.
+- name: Full Speed
+  behavior: Every fan at its top speed.

@@ -1,0 +1,12 @@
+---
+layout: default
+---
+{%- comment -%} Pages copied in from the repository's docs/ and CHANGELOG.md. Their own first heading is the page's h1. {%- endcomment -%}
+<article class="wrap prose">
+  <p class="crumb"><a href="{{ '/engineering/' | relative_url }}">How it was built</a></p>
+  {{ content }}
+  {%- if content contains "language-mermaid" %}
+  <p class="note">The diagram above is written in Mermaid. <a href="{{ site.repository }}/blob/main/{{ page.source_path }}">GitHub draws it as a chart</a>.</p>
+  {%- endif %}
+  <p class="muted source-link">This page is <a href="{{ site.repository }}/blob/main/{{ page.source_path }}"><code>{{ page.source_path }}</code> in the repository</a>.</p>
+</article>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="{{ site.lang }}">
+<head>
+{% include head.html %}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="{{ '/' | relative_url }}"{% if page.url == "/" %} aria-current="page"{% endif %}>
+      <img src="{{ '/assets/app/icon.png' | relative_url }}" width="32" height="32" alt="">
+      <span>{{ site.name }}</span>
+    </a>
+    <nav aria-label="Site">
+      <ul>
+        <li><a href="{{ '/#install' | relative_url }}">Download</a></li>
+        <li><a href="{{ '/help/' | relative_url }}"{% if page.url contains "/help/" %} aria-current="page"{% endif %}>Hot, slow or loud?</a></li>
+        <li><a href="{{ '/engineering/' | relative_url }}"{% if page.url contains "/engineering/" or page.url contains "/docs/" %} aria-current="page"{% endif %}>How it was built</a></li>
+        <li><a href="{{ site.repository }}">Source</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+{{ content }}
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    {%- assign changelog = site.pages | where: "url", "/changelog/" | first %}
+    <p><strong>{{ site.name }}</strong>: {{ site.tagline }}. Free, and in the public domain under <a href="{{ site.repository }}/blob/main/LICENSE">the Unlicense</a>.</p>
+    <p>
+      <a href="{{ site.repository }}">Source code</a> ·
+      <a href="{{ site.repository }}/releases">Releases</a> ·
+      {% if changelog %}<a href="{{ '/changelog/' | relative_url }}">Changelog</a> · {% endif %}
+      <a href="{{ site.repository }}/issues">Report a problem</a>
+    </p>
+    <p class="muted">Not affiliated with Apple. Mac and macOS are trademarks of Apple Inc.</p>
+  </div>
+</footer>
+</body>
+</html>
