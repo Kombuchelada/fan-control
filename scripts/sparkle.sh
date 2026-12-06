@@ -15,6 +15,8 @@ find_tool() {
     for f in "$ROOT"/.build/artifacts/*/Sparkle/bin/"$TOOL"; do
         [ -x "$f" ] && { echo "$f"; return; }
     done
+    # Nothing found is an empty answer, not a failure that would stop the script (set -e).
+    return 0
 }
 
 FOUND="$(find_tool)"
