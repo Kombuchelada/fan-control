@@ -10,7 +10,7 @@ My part is the rest: deciding what the app should do, finding where it falls sho
   - Fans run past macOS's listed maximum on the 16-inch MacBook Pro, but stop at 7,600 rpm rather than the measured 7,797, so both fans can hold their targets ([#6](stories/top-speed.md)).
   - With no temperature reading, the fans hold their last speed for up to 10 seconds before failing safe, rather than going to full speed at once ([#7](stories/dark-wake-fan-surge.md)).
   - When something else changes the fans, the helper waits four seconds before taking them back, so Siri keeps its quiet. Another fan app running alongside would then win four seconds out of every five ([#5](stories/siri-quiets-the-fans.md)).
-- **Find the bugs.** The bugs fixed so far showed up in use on my 2019 16-inch MacBook Pro: fans dropping to Automatic when another account logged out, fans stuck at minimum at 100 °C after Siri opened, and fans roaring overnight on every dark wake.
+- **Find the bugs.** Most bugs fixed so far showed up in use on my 2019 16-inch MacBook Pro, such as fans stuck at minimum at 100 °C after Siri opened and fans roaring overnight on every dark wake.
 - **Require evidence from the hardware.** Unit tests cover FanKit's logic, but several of the bugs depended on how macOS and the SMC behave. So fixes are also checked on the Mac itself:
   - `pmset -g log` to line symptoms up with sleep and wake.
   - `fanctl watch`, a timestamped log of temperatures and fan mode, target and speed that keeps running across sleep.
