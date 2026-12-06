@@ -170,11 +170,18 @@ final class HelperClient {
         guard registration == .enabled || registration == .requiresApproval else { return }
         do {
             // launchd stops the helper, which hands the fans back to macOS.
-            try await daemon.unregister()
+            try await Self.unregisterDaemon()
         } catch {
             log.error("Couldn’t unregister the helper: \(error.localizedDescription)")
             throw HelperClientError.removeFailed(error.localizedDescription)
         }
+    }
+
+    /// Unregisters through a fresh `SMAppService`. Before the macOS 26 SDK it isn't `Sendable`, so
+    /// awaiting a method on the stored `daemon` from the main actor doesn't compile.
+    private static func unregisterDaemon() async throws {
+        let service = SMAppService.daemon(plistName: HelperConstants.helperPlistName)
+        try await service.unregister()
     }
 
     /// Run as root. The helper returns the fans to automatic control when launchd stops it.
