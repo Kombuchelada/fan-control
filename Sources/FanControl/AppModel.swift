@@ -99,13 +99,6 @@ final class AppModel {
     func restoreSavedProfile() async {
         let saved = UserDefaults.standard.string(forKey: Keys.profile).flatMap(FanProfile.init) ?? .automatic
         refreshHelper()
-        if helperInstallation.needsReregistration {
-            // An update replaced the helper; register it again before sending it anything.
-            isApplying = true
-            await helper.reregister()
-            isApplying = false
-            refreshHelper()
-        }
         switch helperInstallation.nextStep {
         case .ready:
             await restore(saved)
@@ -164,7 +157,7 @@ final class AppModel {
                 onDisplayChange?()
             }
             do {
-                if newProfile.curve != nil { try await ensureHelper() }
+                if newProfile.curve != nil { try ensureHelper() }
                 try await sendWhileHelperStarts(newProfile)
                 profile = newProfile
                 UserDefaults.standard.set(newProfile.rawValue, forKey: Keys.profile)
@@ -192,8 +185,7 @@ final class AppModel {
 
     /// Gets the helper ready for a curve: replaces one an earlier version installed, then
     /// registers this app's. Throws `needsApproval` until an administrator allows it.
-    private func ensureHelper() async throws {
-        if helper.installation.needsReregistration { await helper.reregister() }
+    private func ensureHelper() throws {
         // Each step moves the installation on, so the last one is always ready or a throw.
         for _ in 0..<3 {
             switch helper.installation.nextStep {

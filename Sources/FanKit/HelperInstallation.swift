@@ -25,22 +25,10 @@ public struct HelperInstallation: Equatable, Sendable {
     public var registration: Registration
     /// Whether a helper installed by Fan Control 1.1.1 or earlier is still on disk.
     public var legacyInstalled: Bool
-    /// Whether the helper was registered from this copy of the app's helper and launchd plist,
-    /// rather than an earlier version's.
-    public var registeredHelperIsCurrent: Bool
 
-    public init(registration: Registration, legacyInstalled: Bool, registeredHelperIsCurrent: Bool) {
+    public init(registration: Registration, legacyInstalled: Bool) {
         self.registration = registration
         self.legacyInstalled = legacyInstalled
-        self.registeredHelperIsCurrent = registeredHelperIsCurrent
-    }
-
-    /// Whether the registration has to be made again because an update replaced the helper.
-    /// Apple's `SMAppService.h`: "If an app updates either the plist or the executable for a
-    /// LaunchAgent or LaunchDaemon, the SMAppService must be re-registered or it may not launch."
-    /// A helper the user never set up stays unregistered.
-    public var needsReregistration: Bool {
-        !registeredHelperIsCurrent && (nextStep == .ready || nextStep == .awaitApproval)
     }
 
     public var nextStep: Step {
