@@ -5,6 +5,7 @@ import FanKit
 @MainActor
 final class StatusMenuController: NSObject, NSMenuDelegate {
     private let model: AppModel
+    private let updater: Updater?
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let menu = NSMenu()
 
@@ -12,6 +13,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     private var gpuRow: MenuReadingView?
     private var fanRows: [Int: MenuReadingView] = [:]
     private var profileItems: [FanProfile: NSMenuItem] = [:]
+    private var updateItem: NSMenuItem?
     private var builtFanCount = -1
 
     var openSettings: (() -> Void)?
@@ -26,8 +28,9 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     }
     #endif
 
-    init(model: AppModel) {
+    init(model: AppModel, updater: Updater?) {
         self.model = model
+        self.updater = updater
         super.init()
         statusItem.behavior = []
         statusItem.autosaveName = "FanControlStatusItem"
@@ -81,6 +84,15 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         about.target = self
         about.image = NSImage(systemSymbolName: "info.circle", accessibilityDescription: nil)
         menu.addItem(about)
+        if updater != nil {
+            let update = NSMenuItem(title: "", action: #selector(checkForUpdates), keyEquivalent: "")
+            update.target = self
+            menu.addItem(update)
+            updateItem = update
+            showUpdateWaiting()
+        } else {
+            updateItem = nil
+        }
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit Fan Control", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
@@ -132,7 +144,22 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         button.toolTip = "Fan Control — \(model.profile.name)"
     }
 
+    /// Offers an update a scheduled check found (`Updater.hasUpdateWaiting`) in place of
+    /// "Check for Updates…".
+    private func showUpdateWaiting() {
+        guard let updateItem else { return }
+        let waiting = updater?.hasUpdateWaiting ?? false
+        updateItem.title = waiting ? "Update Available…" : "Check for Updates…"
+        updateItem.image = NSImage(
+            systemSymbolName: waiting ? "arrow.down.circle.fill" : "arrow.down.circle",
+            accessibilityDescription: nil)
+    }
+
     // MARK: NSMenuDelegate
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        showUpdateWaiting()
+    }
 
     func menuWillOpen(_ menu: NSMenu) {
         model.setLive(true)
@@ -153,6 +180,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         openSettings?()
     }
 
+    @objc private func checkForUpdates() {
+        updater?.checkForUpdates()
+    }
+
     @objc private func showAbout() {
         NSApp.activate()
         NSApp.orderFrontStandardAboutPanel(options: [
@@ -170,6 +201,9 @@ extension StatusMenuController: NSMenuItemValidation {
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
         if item.action == #selector(selectProfile(_:)) {
             return model.isSMCAvailable && !model.isApplying && !model.snapshot.fans.isEmpty
+        }
+        if item.action == #selector(checkForUpdates) {
+            return updater?.canCheckForUpdates ?? false
         }
         return true
     }

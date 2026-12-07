@@ -51,7 +51,7 @@ Don't run Fan Control at the same time as another app that sets fan speeds, such
 brew install --cask kombuchelada/tap/fan-control
 ```
 
-`brew upgrade` keeps it up to date. `brew uninstall --cask fan-control` removes the app; add `--zap` to also remove its helper and settings.
+Fan Control updates itself (see **Check for updates automatically** under [Using it](#using-it)), so `brew upgrade` leaves it alone unless you add `--greedy`. `brew uninstall --cask fan-control` removes the app; add `--zap` to also remove its helper and settings.
 
 ### Download
 
@@ -114,6 +114,7 @@ While a curve is active, the menu bar icon is filled in. Choose **Automatic** to
 - **General:**
   - **Show temperature in menu bar** puts the current temperature next to the fan icon.
   - **Open at login** starts Fan Control when you log in. Your last curve is restored automatically.
+  - **Check for updates automatically** looks for a new version once a day. **Check for Updates…** in the menu looks right away. When a daily check finds a new version while you're busy in another app, the menu item reads **Update Available…** instead of an alert opening behind your windows. Builds from source have neither.
   - **Uninstall…** removes the helper.
 
 **Quitting** Fan Control returns the fans to automatic control, unless another user's Fan Control is still running a curve.
@@ -218,7 +219,8 @@ More in [How this was built](docs/how-this-was-built.md), and the engineering st
 ```sh
 scripts/build.sh                # build build/Fan Control.app (ad-hoc signed)
 scripts/package.sh              # build and zip it as build/Fan-Control.zip
-scripts/test.sh                 # unit tests for the curves, fan speeds, the controller and multi-user arbitration
+scripts/test.sh                 # unit tests for the curves, fan speeds, the controller and multi-user arbitration,
+                                # then the appcast script's checks (scripts/test-appcast.py)
 scripts/format.sh               # format the Swift sources (swift-format, configured in .swift-format)
 scripts/format.sh --check       # fail on misformatted files, without changing them
 SIGN_IDENTITY=… scripts/check-multi-client.sh   # two-app check against the installed helper
@@ -227,36 +229,107 @@ swift scripts/make-icon.swift   # regenerate Resources/AppIcon.icns
 ```
 
 - CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the format check, builds every product, runs the tests and assembles the app on every pull request and push to `main`.
-- The helper's launchd plist is `Resources/LaunchDaemons/app.fancontrol.helper.plist`; `scripts/build.sh` puts it in the app's `Contents/Library/LaunchDaemons`, where `SMAppService` looks for it. There is no helper version to bump: when the app is replaced, the running helper exits within a few seconds, so launchd should start the new one on the app's next request (not yet confirmed on a real update).
+- The helper's launchd plist is `Resources/LaunchDaemons/app.fancontrol.helper.plist`; `scripts/build.sh` puts it in the app's `Contents/Library/LaunchDaemons`, where `SMAppService` looks for it. There is no helper version to bump. When Sparkle installs an update, it replaces the app in place and opens the new one. The running helper exits within a few seconds of its file being replaced, launchd starts the new one on the app's next request, and the app sends its curve again. The registration and its approval carry over: on macOS 26, both installing the 1.2 package over an earlier build and a Sparkle update from 1.2 to a test 1.2.1 brought the curve back within seconds, with no prompt. The app doesn't unregister and register again after an update, though `SMAppService.h` suggests it, since that is the step that could ask for approval again.
 - Debug builds can save their own menu and Settings window as PNGs, which is handy for checking layout without screen-recording permission. Run the debug binary from inside an app bundle with `FANCONTROL_SNAPSHOT=/some/dir`.
 
 ### Signed, notarized releases
 
-Releases need a **Developer ID Application** certificate in your keychain, plus notarization credentials saved once with:
+Releases need, in your login keychain:
 
-```sh
-xcrun notarytool store-credentials <profile> --apple-id <email> --team-id <TEAMID>
-```
+- a **Developer ID Application** certificate (and a **Developer ID Installer** one for the `.pkg`),
+- notarization credentials, saved once with `xcrun notarytool store-credentials <profile> --apple-id <email> --team-id <TEAMID>`,
+- the Sparkle key that updates are signed with, created once (see [Updates](#updates)).
 
-Then:
+To release version 1.3:
 
-```sh
-SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
-INSTALLER_IDENTITY="Developer ID Installer: Your Name (TEAMID)" \
-NOTARY_PROFILE=<profile> scripts/package.sh
-```
+1. In `Resources/Info.plist`, set `CFBundleShortVersionString` to `1.3` and raise `CFBundleVersion`: Sparkle compares build numbers, and never offers a release whose build isn't higher than the installed one. If there is a `CHANGELOG.md`, give the release its section (`## [1.3] - <date>`): it becomes the release notes in the update window.
 
-This signs the app and helper with the hardened runtime, submits the zip to Apple, staples the notarization ticket to the app, and re-zips it. It then wraps the app in `build/Fan-Control.pkg` with `scripts/make-pkg.sh`, which is signed with the Developer ID Installer certificate, notarized and stapled. Attach both files to a GitHub release.
+2. Build, sign and notarize:
+
+   ```sh
+   SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
+   INSTALLER_IDENTITY="Developer ID Installer: Your Name (TEAMID)" \
+   NOTARY_PROFILE=<profile> scripts/package.sh
+   ```
+
+   This puts the Sparkle public key from your keychain in the app (or `SPARKLE_PUBLIC_KEY`, if set), signs the app and helper with the hardened runtime, submits the zip to Apple, staples the notarization ticket to the app, and re-zips it. It then wraps the app in `build/Fan-Control.pkg` with `scripts/make-pkg.sh`, which is signed with the Developer ID Installer certificate, notarized and stapled. Without a Sparkle key it stops before building: a release that can't update itself would strand everyone who installs it.
+
+3. Publish a GitHub release tagged `v1.3` with both files attached:
+
+   ```sh
+   gh release create v1.3 build/Fan-Control.zip build/Fan-Control.pkg --title "Fan Control 1.3"
+   ```
+
+4. Add the release to the appcast, the feed installed copies check for updates:
+
+   ```sh
+   scripts/update-appcast.sh 1.3
+   ```
+
+   This downloads the zip from the published release, so the signature is for exactly the file people download, signs it with Sparkle's `sign_update` and the key in your keychain (macOS asks you to allow that the first time), and adds the release to `site/appcast.xml` with its version numbers, minimum macOS version, download URL, size, signature and release notes. Running it again for the same version replaces that entry.
+
+5. Commit `site/appcast.xml` and push it to `main`, which publishes the website. Installed copies find the update at their next check, or right away with **Check for Updates…**.
+
+6. Update the Homebrew cask:
+
+   ```sh
+   scripts/update-cask.sh 1.3   # opens a PR on Kombuchelada/homebrew-tap
+   ```
+
+   It also adds `auto_updates true` to the cask if it isn't there yet, so `brew upgrade` leaves updating to the app. For the first release that updates itself, add `--no-auto-updates`: `brew upgrade` skips casks marked `auto_updates`, so people who installed an earlier version with Homebrew, which can't update itself, would never get it. From the next release on, leave the flag off.
 
 The installer copies the app into `/Applications` (never into another copy elsewhere), then its `postinstall` script (`Resources/pkg/postinstall`) removes a helper installed by Fan Control 1.1.1 or earlier and opens the app for the user at the screen. It refuses to install on Apple silicon or before macOS 14.
 
-Once the release is published, update the Homebrew cask:
-
-```sh
-scripts/update-cask.sh 1.2     # opens a PR on Kombuchelada/homebrew-tap
-```
+The repository and the appcast's address are set in `scripts/release.env` (`REPO`, `SPARKLE_FEED_URL`), which the build and release scripts read. Change them there if the project moves, or override either with an environment variable of the same name.
 
 When the helper is Developer ID signed, it only accepts connections from apps signed by the same team. Builds without a Developer ID fall back to checking the app's bundle identifier.
+
+### Updates
+
+Fan Control updates itself with [Sparkle](https://sparkle-project.org). Updates are signed with an EdDSA key: every copy of the app carries the public key and only installs updates signed with the private key, which stays in your login keychain.
+
+**Create the key once**, on the Mac you release from:
+
+```sh
+scripts/sparkle.sh generate_keys
+```
+
+This creates the key in your login keychain and prints the public key (if there is a key already, it prints that one and creates nothing). `scripts/package.sh` reads the public key from the keychain for every Developer ID build. Then back up the private key, because installed copies accept updates signed with no other:
+
+```sh
+scripts/sparkle.sh generate_keys -x sparkle-private-key.txt
+```
+
+Keep the file somewhere safe and private, such as a password manager, and delete it. To release from another Mac, import it there with `scripts/sparkle.sh generate_keys -f sparkle-private-key.txt`.
+
+`scripts/sparkle.sh <tool>` runs any of Sparkle's tools (`generate_keys`, `sign_update`, `generate_appcast`) from the Sparkle package the build downloads. Builds without a public key, such as builds from source, don't check for updates and show no update options.
+
+**Try an update before releasing it**, from an older build to a newer one, through a test appcast served from your Mac:
+
+1. Build the version to update from, pointed at the test appcast, and install it as people would. Open it and choose a curve.
+
+   ```sh
+   export SPARKLE_FEED_URL=http://127.0.0.1:8000/appcast.xml
+   export SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)"
+   export INSTALLER_IDENTITY="Developer ID Installer: Your Name (TEAMID)"
+   scripts/package.sh
+   open build/Fan-Control.pkg
+   ```
+
+2. Raise `CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist`, build again in the same shell, and list the new zip in a test appcast:
+
+   ```sh
+   scripts/package.sh
+   mkdir -p ~/appcast-test && cp build/Fan-Control.zip ~/appcast-test/
+   scripts/update-appcast.sh 1.3 --archive ~/appcast-test/Fan-Control.zip \
+       --url http://127.0.0.1:8000/Fan-Control.zip --appcast ~/appcast-test/appcast.xml
+   ```
+
+3. Serve the folder: `python3 -m http.server 8000 --bind 127.0.0.1 --directory ~/appcast-test`.
+
+4. In the installed app, choose **Check for Updates…**. Sparkle offers the new version with its release notes, asks for an administrator password to replace the app in Applications, and opens the new version, which should still run your curve. Sparkle logs that the feed should use HTTPS; for a feed on your own Mac that warning doesn't apply.
+
+Afterwards, put `Resources/Info.plist` back with `git checkout Resources/Info.plist`.
 
 ## License
 
