@@ -32,12 +32,19 @@ enum LegacyApp {
         }
     }
 
+    /// Opens Finder with the installed copies selected, for the user to drag to the Trash.
+    static func showInFinder() {
+        let found = copies()
+        if !found.isEmpty { NSWorkspace.shared.activateFileViewerSelecting(found) }
+    }
+
     private static func running() -> [NSRunningApplication] {
         NSRunningApplication.runningApplications(withBundleIdentifier: HelperConstants.legacyAppIdentifier)
     }
 
-    /// Quits every running copy and moves the installed ones to the Trash. Moving a copy only an
-    /// administrator may change asks for their password. Throws if a copy is left.
+    /// Quits every running copy and moves the installed ones to the Trash. Throws if a copy is left:
+    /// NSWorkspace can't move one owned by root (as the installer package leaves it), and macOS's
+    /// App Management protection stops other apps changing it even as root. Finder may.
     static func remove() async throws {
         await quit()
         let found = copies()

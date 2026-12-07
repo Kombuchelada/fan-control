@@ -20,6 +20,7 @@ final class AppModel {
     @ObservationIgnored private var pendingProfile: FanProfile?
     /// Where the app under its old name stands. Its helper must be gone before Fanwise's runs.
     @ObservationIgnored private var legacyApp = LegacyAppHandOver.absent
+    @ObservationIgnored private var watchForLegacyAppRemoval: Task<Void, Never>?
     /// What the app under its old name still stands in the way of, for the Settings window.
     private(set) var handOverStep = LegacyAppHandOver.Step.proceed
     /// Whether this launch carried settings over from the app under its old name.
@@ -186,8 +187,35 @@ final class AppModel {
         } catch CocoaError.userCancelled {
             return false
         } catch {
-            present(error, couldnt: "move \(name) to the Trash")
+            log.notice("Couldn’t move \(name) to the Trash; asking the user to in Finder: \(error.localizedDescription, privacy: .public)")
+            askToTrashInFinder()
             return false
+        }
+    }
+
+    /// Shows the old app in Finder and asks the user to drag it to the Trash: Finder asks for an
+    /// administrator's password when the installer put it there. `refreshHelper` notices it gone,
+    /// checked here every second for ten minutes, and finishes the hand-over.
+    private func askToTrashInFinder() {
+        let name = HelperConstants.legacyAppName
+        LegacyApp.showInFinder()
+        let alert = NSAlert()
+        alert.messageText = "Drag \(name) to the Trash"
+        alert.informativeText = """
+            macOS only lets Finder remove \(name). Finder now shows it: drag it to the Trash, and \
+            give your password if Finder asks. Fanwise takes over the fans as soon as it’s gone.
+            """
+        NSApp.activate()
+        alert.runModal()
+        watchForLegacyAppRemoval?.cancel()
+        watchForLegacyAppRemoval = Task { [weak self] in
+            for _ in 0..<600 {
+                try? await Task.sleep(for: .seconds(1))
+                guard let self, !Task.isCancelled else { return }
+                // Once it's gone, refreshHelper waits out the old helper, then finishes the hand-over.
+                self.refreshHelper()
+                if self.legacyApp.nextStep(at: .now) == .proceed { return }
+            }
         }
     }
 
