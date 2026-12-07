@@ -48,10 +48,17 @@ final class HelperClient {
         case .notRegistered: .notRegistered
         case .requiresApproval: .requiresApproval
         case .enabled: .enabled
-        case .notFound: .notFound
+        // macOS also reports notFound for a daemon it has never registered (Background Task
+        // Management has no record of it yet), so only a missing plist means this copy is broken.
+        case .notFound: plistInBundle ? .notRegistered : .notFound
         // A status newer than this app: registering again either works or reports macOS's own error.
         @unknown default: .notRegistered
         }
+    }
+
+    private var plistInBundle: Bool {
+        let plist = Bundle.main.bundleURL.appending(path: "Contents/Library/LaunchDaemons/\(HelperConstants.helperPlistName)")
+        return FileManager.default.fileExists(atPath: plist.path(percentEncoded: false))
     }
 
     private var legacyInstalled: Bool {
