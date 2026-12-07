@@ -223,6 +223,7 @@ scripts/format.sh               # format the Swift sources (swift-format, config
 scripts/format.sh --check       # fail on misformatted files, without changing them
 SIGN_IDENTITY=… scripts/check-multi-client.sh   # two-app check against the installed helper
 SIGN_IDENTITY=… scripts/check-siri-override.sh  # opens Siri; the fans must go quiet, then return to the curve
+scripts/check-smappservice.sh                   # walks you through installing, allowing, updating and removing the helper; writes a report
 swift scripts/make-icon.swift   # regenerate Resources/AppIcon.icns
 ```
 
