@@ -13,10 +13,6 @@ final class ClientSession: NSObject, FanHelperProtocol, Sendable {
         self.user = user
     }
 
-    func version(reply: @escaping @Sendable (String) -> Void) {
-        reply(HelperConstants.helperVersion)
-    }
-
     func follow(curve: Data, reply: @escaping @Sendable (String?) -> Void) {
         service.queue.async { [self] in
             do {
@@ -57,6 +53,13 @@ final class ListenerDelegate: NSObject, NSXPCListenerDelegate {
     }
 }
 
+/// Tells one file at `path` from another put in its place, or nil if there is none.
+func fileIdentity(_ path: String) -> String? {
+    var info = stat()
+    guard stat(path, &info) == 0 else { return nil }
+    return "\(info.st_dev):\(info.st_ino):\(info.st_mtimespec.tv_sec).\(info.st_mtimespec.tv_nsec)"
+}
+
 guard getuid() == 0 else {
     FileHandle.standardError.write(Data("The fan control helper must run as root.\n".utf8))
     exit(1)
@@ -70,15 +73,19 @@ do {
     exit(1)
 }
 
+// Top-level code here is main-actor code, and a closure written here inherits that unless it's
+// marked @Sendable. Every closure below runs on service.queue, where Swift 6's runtime check
+// would kill the helper (SIGILL) the first time a main-actor closure ran.
+
 // Fans may have been left forced if a previous helper was killed abruptly.
-service.queue.sync { service.restoreAutomatic() }
+service.queue.sync { @Sendable in service.restoreAutomatic() }
 
 // Return fans to macOS whenever launchd stops us (shutdown, uninstall, update).
 var signalSources: [DispatchSourceSignal] = []
 for sig in [SIGTERM, SIGINT, SIGHUP] {
     signal(sig, SIG_IGN)
     let source = DispatchSource.makeSignalSource(signal: sig, queue: service.queue)
-    source.setEventHandler {
+    source.setEventHandler { @Sendable in
         service.restoreAutomatic()
         exit(0)
     }
@@ -86,9 +93,25 @@ for sig in [SIGTERM, SIGINT, SIGHUP] {
     signalSources.append(source)
 }
 
+// The helper runs from inside the app bundle, and launchd keeps running this copy after the
+// app is updated. Once the file is replaced (or deleted), hand the fans back and exit: the next
+// request starts the new helper, and connected apps send their curves again when their
+// connection drops.
+let updateWatch = DispatchSource.makeTimerSource(queue: service.queue)
+if let executable = Bundle.main.executablePath, let original = fileIdentity(executable) {
+    updateWatch.schedule(deadline: .now() + 5, repeating: 5, leeway: .seconds(1))
+    updateWatch.setEventHandler { @Sendable in
+        guard fileIdentity(executable) != original else { return }
+        log.notice("The helper at \(executable, privacy: .public) was replaced; exiting so launchd starts the new one")
+        service.restoreAutomatic()
+        exit(0)
+    }
+    updateWatch.resume()
+}
+
 // When a different user comes to the screen (fast user switching, logging in or out),
 // their app's request takes priority.
-let consoleWatcher = ConsoleUser.watch(on: service.queue) {
+let consoleWatcher = ConsoleUser.watch(on: service.queue) { @Sendable in
     log.notice("User at the screen changed to uid \(ConsoleUser.current().map(String.init) ?? "none", privacy: .public)")
     service.update()
 }
@@ -100,5 +123,5 @@ let requirement = ClientRequirement.current
 listener.setConnectionCodeSigningRequirement(requirement)
 listener.delegate = delegate
 listener.resume()
-log.notice("Helper \(HelperConstants.helperVersion) listening; clients must satisfy: \(requirement, privacy: .public)")
+log.notice("Helper listening; clients must satisfy: \(requirement, privacy: .public)")
 dispatchMain()

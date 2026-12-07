@@ -3,12 +3,19 @@
 set -u
 
 APP="${3%/}/Applications/Fan Control.app"
+LABEL="app.fancontrol.helper"
+LEGACY_HELPER="/Library/PrivilegedHelperTools/$LABEL"
+LEGACY_PLIST="/Library/LaunchDaemons/$LABEL.plist"
 
-# Install or update the privileged helper now, while Installer already has admin rights,
-# so the app doesn't have to ask for a password the first time a curve is chosen.
-# Restarting the helper briefly returns the fans to automatic control; running copies of
-# the app reconnect and re-send their curves.
-/bin/sh "$APP/Contents/Resources/helper-tool.sh" install "$APP" || exit 1
+# Fan Control 1.1.1 and earlier installed the helper outside the app. The app now registers the
+# copy inside its bundle, which answers to the same name, so remove the old one while Installer
+# has admin rights. Stopping it returns the fans to automatic control until the new helper is
+# allowed in System Settings › General › Login Items; when the app opens, it registers the new
+# helper for a saved curve and asks for that.
+if [ -e "$LEGACY_HELPER" ] || [ -e "$LEGACY_PLIST" ]; then
+    /bin/launchctl bootout system/"$LABEL" 2>/dev/null || true
+    /bin/rm -f "$LEGACY_HELPER" "$LEGACY_PLIST"
+fi
 
 # Start the new version for the user at the screen (quitting the old one first).
 user="$(/usr/bin/stat -f %Su /dev/console)"

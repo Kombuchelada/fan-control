@@ -12,9 +12,12 @@ private let log = Logger(subsystem: HelperConstants.appIdentifier, category: "mo
 final class AppModel {
     private(set) var profile: FanProfile = .automatic
     private(set) var snapshot = ThermalSnapshot()
-    private(set) var helperInstalled = false
-    /// True while a profile change is waiting on the helper or the password prompt.
+    private(set) var helperInstallation: HelperInstallation
+    /// True while a profile change or uninstall is waiting on the helper, the password prompt
+    /// or the approval alert.
     private(set) var isApplying = false
+    /// A curve chosen while the helper waited for approval, applied as soon as it is allowed.
+    @ObservationIgnored private var pendingProfile: FanProfile?
 
     var showsTemperatureInMenuBar: Bool {
         didSet {
@@ -39,11 +42,12 @@ final class AppModel {
     private enum Keys {
         static let profile = "FanProfile"
         static let showsTemperature = "ShowsTemperatureInMenuBar"
+        static let offeredLegacyReplacement = "OfferedLegacyHelperReplacement"
     }
 
     init() {
         showsTemperatureInMenuBar = UserDefaults.standard.bool(forKey: Keys.showsTemperature)
-        helperInstalled = helper.isInstalled
+        helperInstallation = helper.installation
         helper.onInterrupted = { [weak self] in self?.helperDidRestart() }
         refresh()
     }
@@ -75,6 +79,8 @@ final class AppModel {
     }
 
     func refresh() {
+        // Notices the helper being allowed in System Settings, for the General tab and a waiting curve.
+        if liveViewers > 0 || pendingProfile != nil { refreshHelper() }
         guard let smc else { return }
         let next = ThermalSensors.read(smc)
         if next != snapshot {
@@ -85,13 +91,38 @@ final class AppModel {
 
     // MARK: Profiles
 
-    /// Re-applies the saved profile at launch, without prompting for a password.
+    /// Re-applies the saved profile at launch. It only asks for anything when a saved curve
+    /// needs the helper set up first, as after updating from Fan Control 1.1.1 or earlier.
     ///
     /// Automatic is sent to the helper too: with several users running Fan Control, it
     /// keeps a background user's curve from taking over while this user is at the screen.
     func restoreSavedProfile() async {
         let saved = UserDefaults.standard.string(forKey: Keys.profile).flatMap(FanProfile.init) ?? .automatic
-        guard await helper.installedVersion() == HelperConstants.helperVersion else { return }
+        refreshHelper()
+        switch helperInstallation.nextStep {
+        case .ready:
+            await restore(saved)
+        case .removeLegacy:
+            // Fan Control 1.1.1 or earlier installed the running helper. It keeps the curve going
+            // until it is replaced, which asks for the password. Launch asks only once; after a
+            // Cancel, and for users on Automatic, it is asked when they next choose a curve.
+            await restore(saved)
+            if saved.curve != nil, !UserDefaults.standard.bool(forKey: Keys.offeredLegacyReplacement) {
+                UserDefaults.standard.set(true, forKey: Keys.offeredLegacyReplacement)
+                select(saved)
+            }
+        case .register:
+            // The installer removed an earlier version's helper: set this one up rather than
+            // quietly dropping the curve.
+            if saved.curve != nil { select(saved) }
+        case .awaitApproval:
+            if saved.curve != nil { pendingProfile = saved }
+        case .reinstallApp:
+            break
+        }
+    }
+
+    private func restore(_ saved: FanProfile) async {
         do {
             try await send(saved)
             profile = saved
@@ -114,35 +145,94 @@ final class AppModel {
     func select(_ newProfile: FanProfile) {
         guard newProfile != profile || newProfile.curve != nil, !isApplying else { return }
         isApplying = true
+        pendingProfile = nil
         Task {
             defer {
                 isApplying = false
+                refreshHelper()
                 onDisplayChange?()
             }
             do {
-                if newProfile.curve != nil { try await ensureHelper() }
-                try await send(newProfile)
+                if newProfile.curve != nil { try ensureHelper() }
+                try await sendWhileHelperStarts(newProfile)
                 profile = newProfile
                 UserDefaults.standard.set(newProfile.rawValue, forKey: Keys.profile)
             } catch HelperClientError.cancelled {
                 // The user dismissed the password prompt; keep the current profile.
+            } catch HelperClientError.needsApproval {
+                askForApproval(toStart: newProfile)
             } catch {
                 present(error, couldnt: "switch to \(newProfile.name)")
             }
         }
     }
 
-    /// Installs the helper, or updates it if the app was updated since.
-    private func ensureHelper() async throws {
-        if await helper.installedVersion() == HelperConstants.helperVersion { return }
-        try helper.install()
-        helperInstalled = helper.isInstalled
-        // launchd may take a moment to start the freshly loaded helper.
-        for _ in 0..<20 {
-            if await helper.installedVersion() == HelperConstants.helperVersion { return }
-            try await Task.sleep(for: .milliseconds(150))
+    /// `send`, retried for a few seconds while the helper can't be reached: launchd may take a
+    /// moment to load a helper that was just registered or allowed.
+    private func sendWhileHelperStarts(_ profile: FanProfile) async throws {
+        for attempt in 1... {
+            do {
+                return try await send(profile)
+            } catch HelperClientError.unreachable where attempt < 20 {
+                try await Task.sleep(for: .milliseconds(150))
+            }
         }
-        throw HelperClientError.unreachable("It was installed but isn’t responding.")
+    }
+
+    /// Gets the helper ready for a curve: replaces one an earlier version installed, then
+    /// registers this app's. Throws `needsApproval` until an administrator allows it.
+    private func ensureHelper() throws {
+        // Each step moves the installation on, so the last one is always ready or a throw.
+        for _ in 0..<3 {
+            switch helper.installation.nextStep {
+            case .ready:
+                return
+            case .removeLegacy:
+                try helper.removeLegacy()
+                // The old helper handed the fans back to macOS as it stopped.
+                profile = .automatic
+            case .register:
+                try helper.register()
+            case .awaitApproval:
+                throw HelperClientError.needsApproval
+            case .reinstallApp:
+                throw HelperClientError.missingFromApp
+            }
+        }
+        throw HelperClientError.installFailed("Its state didn’t settle.")
+    }
+
+    /// Explains where to allow the helper, and starts `wanted` once it is allowed.
+    private func askForApproval(toStart wanted: FanProfile) {
+        let alert = NSAlert()
+        alert.messageText = "Allow Fan Control’s helper in System Settings"
+        alert.informativeText = """
+            Fan Control sets fan speeds through a helper that macOS asks you to allow. \
+            In System Settings, go to \(HelperClient.loginItemsLocation) and turn on Fan Control \
+            under “Allow in the Background”. \(wanted.name) starts as soon as you do.
+            """
+        alert.addButton(withTitle: "Open System Settings")
+        alert.addButton(withTitle: "Cancel")
+        NSApp.activate()
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        pendingProfile = wanted
+        helper.openLoginItemsSettings()
+    }
+
+    func openLoginItemsSettings() {
+        helper.openLoginItemsSettings()
+    }
+
+    /// Re-reads where the helper stands, and starts a curve that was waiting for it to be allowed.
+    func refreshHelper() {
+        let installation = helper.installation
+        if installation != helperInstallation {
+            helperInstallation = installation
+            onDisplayChange?()
+        }
+        if installation.nextStep == .ready, let pending = pendingProfile, !isApplying {
+            select(pending)
+        }
     }
 
     /// A restarted helper has forgotten every app's wish; tell it this app's again.
@@ -159,16 +249,24 @@ final class AppModel {
     }
 
     func uninstallHelper() {
-        do {
-            try helper.uninstall()
-            profile = .automatic
-            UserDefaults.standard.set(FanProfile.automatic.rawValue, forKey: Keys.profile)
-        } catch HelperClientError.cancelled {
-        } catch {
-            present(error, couldnt: "remove the helper")
+        guard !isApplying else { return }
+        isApplying = true
+        pendingProfile = nil
+        Task {
+            defer {
+                isApplying = false
+                refreshHelper()
+                onDisplayChange?()
+            }
+            do {
+                try await helper.uninstall()
+                profile = .automatic
+                UserDefaults.standard.set(FanProfile.automatic.rawValue, forKey: Keys.profile)
+            } catch HelperClientError.cancelled {
+            } catch {
+                present(error, couldnt: "remove the helper")
+            }
         }
-        helperInstalled = helper.isInstalled
-        onDisplayChange?()
     }
 
     // MARK: Login item

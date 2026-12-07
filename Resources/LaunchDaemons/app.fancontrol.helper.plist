@@ -4,17 +4,11 @@
 <dict>
 	<key>Label</key>
 	<string>app.fancontrol.helper</string>
-	<key>ProgramArguments</key>
-	<array>
-		<string>/Library/PrivilegedHelperTools/app.fancontrol.helper</string>
-	</array>
-	<!-- Ties the daemon to the app, so macOS shows it as "Fan Control" (with the app's
-	     icon) in Login Items and the "Background Items Added" notification, rather
-	     than under the developer's name. Requires both to be signed by the same team. -->
-	<key>AssociatedBundleIdentifiers</key>
-	<array>
-		<string>app.fancontrol.FanControl</string>
-	</array>
+	<!-- The app registers this plist (Contents/Library/LaunchDaemons) with SMAppService. The
+	     helper runs from inside the app bundle, so it is updated with the app, and macOS lists
+	     it under Fan Control in System Settings › General › Login Items. -->
+	<key>BundleProgram</key>
+	<string>Contents/Library/LaunchServices/app.fancontrol.helper</string>
 	<key>MachServices</key>
 	<dict>
 		<key>app.fancontrol.helper</key>

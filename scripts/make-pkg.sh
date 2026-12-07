@@ -4,8 +4,8 @@
 #   INSTALLER_IDENTITY="Developer ID Installer: …" [NOTARY_PROFILE=<profile>] \
 #       scripts/make-pkg.sh "<path to Fan Control.app>" [output.pkg]
 #
-# The package installs the app into /Applications, then (as root) installs or updates the
-# fan helper and starts the app for the user at the screen. It refuses to install on Apple
+# The package installs the app into /Applications, then (as root) removes a helper installed by
+# Fan Control 1.1.1 or earlier and starts the app for the user at the screen. It refuses to install on Apple
 # silicon or before macOS 14. With NOTARY_PROFILE set, the package is notarized and stapled.
 set -eu
 cd "$(dirname "$0")/.."

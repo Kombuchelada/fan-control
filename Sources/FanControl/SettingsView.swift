@@ -101,16 +101,22 @@ struct GeneralSettingsView: View {
             }
 
             Section {
-                LabeledContent {
-                    if model.helperInstalled {
-                        Button("Uninstall…") { confirmingUninstall = true }
+                switch model.helperInstallation.nextStep {
+                case .register:
+                    helperRow("Installed the first time you choose a fan curve.")
+                case .awaitApproval:
+                    helperRow("Waiting for you to turn on Fan Control in System Settings › \(HelperClient.loginItemsLocation).") {
+                        Button("Open Login Items…") { model.openLoginItemsSettings() }
+                        uninstallButton
                     }
-                } label: {
-                    Text("Fan control helper")
-                    Text(
-                        model.helperInstalled
-                            ? "Installed. Lets Fan Control set fan speeds."
-                            : "Installed the first time you choose a fan curve.")
+                case .ready:
+                    helperRow("Installed. Lets Fan Control set fan speeds.") { uninstallButton }
+                case .removeLegacy:
+                    helperRow("Installed by an earlier version. Fan Control replaces it the next time you choose a fan curve.") {
+                        uninstallButton
+                    }
+                case .reinstallApp:
+                    helperRow("Missing from this copy of Fan Control. \(HelperClientError.reinstallAdvice)")
                 }
             }
         }
@@ -119,10 +125,27 @@ struct GeneralSettingsView: View {
             Button("Uninstall", role: .destructive) { model.uninstallHelper() }
         } message: {
             Text(
-                "Your fans will return to automatic control. Fan Control will ask to install the helper again the next time you choose a fan curve."
+                "Your fans will return to automatic control. Fan Control will install the helper again the next time you choose a fan curve."
             )
         }
-        .onAppear { model.refreshLoginItemStatus() }
+        .onAppear {
+            model.refreshLoginItemStatus()
+            model.refreshHelper()
+        }
+    }
+
+    private func helperRow(_ description: String, @ViewBuilder buttons: () -> some View = { EmptyView() }) -> some View {
+        LabeledContent {
+            HStack { buttons() }
+        } label: {
+            Text("Fan control helper")
+            Text(description)
+        }
+    }
+
+    private var uninstallButton: some View {
+        Button("Uninstall…") { confirmingUninstall = true }
+            .disabled(model.isApplying)
     }
 }
 
