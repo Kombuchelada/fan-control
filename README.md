@@ -99,7 +99,7 @@ The curve you chose starts as soon as you allow it, and from then on macOS start
 
 **Updating from 1.1.1 or earlier,** which installed the helper in `/Library` instead: the old helper has to go before the new one can run. The installer package removes it for you. Otherwise Fanwise asks for your administrator password to remove it, the first time it opens with a curve saved or when you next choose a curve. Either way, macOS controls the fans from the moment the old helper is removed until you allow the new one as above.
 
-**Moving over from Fan Control,** as Fanwise used to be called: the first time Fanwise opens, it brings over your fan curve and menu bar setting and adds itself to your login items. The old app and its helper have to go first, so that two helpers never drive the fans at once. The installer package removes them for you. Otherwise Fanwise asks to quit the old app and move it to the Trash, which may ask for an administrator's password; until it's gone and its helper has stopped a few seconds later, macOS controls the fans. Then allow Fanwise's helper as above.
+**Moving over from Fan Control,** as Fanwise used to be called: the first time Fanwise opens, it brings over your fan curve and menu bar setting. The old app and its helper have to go first, so that two helpers never drive the fans at once. The installer package removes them for you. Otherwise Fanwise asks to quit the old app and move it to the Trash, which may ask for an administrator's password; until it's gone and its helper has stopped a few seconds later, macOS controls the fans. Once it's gone, Fanwise adds itself to your login items and restores your curve; allow Fanwise's helper as above.
 
 ## Using it
 

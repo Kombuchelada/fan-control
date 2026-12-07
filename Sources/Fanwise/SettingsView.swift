@@ -109,7 +109,7 @@ struct GeneralSettingsView: View {
                 switch model.handOverStep {
                 case .removeOldApp, .leaveFansToMacOS:
                     helperRow(
-                        "Not started while \(HelperConstants.legacyAppName), Fanwise’s old name, is installed: macOS controls the fans. Fanwise offers to move it to the Trash the next time you choose a fan curve."
+                        "Not started while \(HelperConstants.legacyAppName), Fanwise’s old name, is installed: macOS controls the fans. Fanwise offers to move it to the Trash the next time you choose a fan curve, and takes over once it’s gone."
                     )
                 case .waitForOldHelper:
                     helperRow("Starting once \(HelperConstants.legacyAppName)’s helper has stopped.")
