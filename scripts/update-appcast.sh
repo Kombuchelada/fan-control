@@ -1,7 +1,7 @@
 #!/bin/sh
 # Signs a release's zip for Sparkle and lists it in the appcast the app checks for updates.
 #
-#   scripts/update-appcast.sh <version>        e.g. scripts/update-appcast.sh 1.2.0
+#   scripts/update-appcast.sh <version>        e.g. scripts/update-appcast.sh 1.3
 #       downloads Fan-Control.zip from the published GitHub release v<version>, signs it with the
 #       EdDSA key in your login keychain and adds its entry to site/appcast.xml, replacing an
 #       existing entry for the same version
