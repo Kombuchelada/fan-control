@@ -4,10 +4,16 @@ All notable changes to Fanwise are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [1.3] - 2026-12-07
+
+### Added
+
+- Automatic updates. Fanwise checks for new versions in the background (Settings › General › **Check for updates automatically**) and offers them in its menu; **Check for Updates…** checks right away. Updates are signed, and the helper and your curve carry over without asking again.
+
 ### Changed
 
 - The app is now called Fanwise (formerly Fan Control), and the project lives at [github.com/Kombuchelada/fanwise](https://github.com/Kombuchelada/fanwise) with its website at [kombuchelada.github.io/fanwise](https://kombuchelada.github.io/fanwise/). Downloads are `Fanwise.zip` and `Fanwise.pkg`, and the Homebrew cask is `fanwise`. The app's bundle identifier is now `io.github.kombuchelada.fanwise` and its helper's `io.github.kombuchelada.fanwise.helper`, so macOS lists Fanwise separately in **Login Items & Extensions**.
-- Moving over from Fan Control: the first time Fanwise opens, it brings over your fan curve and menu bar setting. It then quits the old app and moves it to the Trash, after asking, so that two helpers never drive the fans at once; until then macOS controls the fans. Once the old app is gone, Fanwise adds itself to your login items and restores your curve. The installer package removes the old app for you.
+- Moving over from Fan Control: the first time Fanwise opens, it brings over your fan curve and menu bar setting. It then quits the old app and, after asking, moves it to the Trash, so that two helpers never drive the fans at once; until then macOS controls the fans. When macOS won't let it (the installer package's copy is protected), Fanwise shows the old app in Finder for you to drag to the Trash, and takes over as soon as it's gone. Once the old app is gone, Fanwise adds itself to your login items and restores your curve. The installer package removes the old app for you.
 
 ## [1.2] - 2026-12-06
 
@@ -84,7 +90,8 @@ All notable changes to Fanwise are listed here. The format follows [Keep a Chang
 - Live readings: CPU and graphics temperatures and each fan's speed, in the menu and in Settings, with a chart of every curve against the current temperature.
 - Safety: above 90 °C every curve ramps toward full speed; if no temperature can be read, the fans run at full speed; the fans return to automatic control when the app quits or crashes, and at every boot.
 
-[Unreleased]: https://github.com/Kombuchelada/fanwise/compare/v1.2...HEAD
+[Unreleased]: https://github.com/Kombuchelada/fanwise/compare/v1.3...HEAD
+[1.3]: https://github.com/Kombuchelada/fanwise/compare/v1.2...v1.3
 [1.2]: https://github.com/Kombuchelada/fanwise/compare/v1.1.1...v1.2
 [1.1.1]: https://github.com/Kombuchelada/fanwise/compare/v1.1...v1.1.1
 [1.1]: https://github.com/Kombuchelada/fanwise/compare/v1.0.2...v1.1
