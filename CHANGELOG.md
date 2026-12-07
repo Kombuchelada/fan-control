@@ -1,8 +1,12 @@
 # Changelog
 
-All notable changes to Fan Control are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions match the [GitHub releases](https://github.com/Kombuchelada/fan-control/releases), where the downloads and their checksums are.
+All notable changes to Fanwise are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions match the [GitHub releases](https://github.com/Kombuchelada/fanwise/releases), where the downloads and their checksums are.
 
 ## [Unreleased]
+
+### Changed
+
+- The app is now called Fanwise (formerly Fan Control), and the project lives at [github.com/Kombuchelada/fanwise](https://github.com/Kombuchelada/fanwise) with its website at [kombuchelada.github.io/fanwise](https://kombuchelada.github.io/fanwise/). Downloads are `Fanwise.zip` and `Fanwise.pkg`, and the Homebrew cask is `fanwise`. The app's bundle identifier is now `io.github.kombuchelada.fanwise` and its helper's `io.github.kombuchelada.fanwise.helper`, so macOS lists Fanwise separately in **Login Items & Extensions**.
 
 ## [1.2] - 2026-12-06
 
@@ -79,10 +83,10 @@ All notable changes to Fan Control are listed here. The format follows [Keep a C
 - Live readings: CPU and graphics temperatures and each fan's speed, in the menu and in Settings, with a chart of every curve against the current temperature.
 - Safety: above 90 °C every curve ramps toward full speed; if no temperature can be read, the fans run at full speed; the fans return to automatic control when the app quits or crashes, and at every boot.
 
-[Unreleased]: https://github.com/Kombuchelada/fan-control/compare/v1.2...HEAD
-[1.2]: https://github.com/Kombuchelada/fan-control/compare/v1.1.1...v1.2
-[1.1.1]: https://github.com/Kombuchelada/fan-control/compare/v1.1...v1.1.1
-[1.1]: https://github.com/Kombuchelada/fan-control/compare/v1.0.2...v1.1
-[1.0.2]: https://github.com/Kombuchelada/fan-control/compare/v1.0.1...v1.0.2
-[1.0.1]: https://github.com/Kombuchelada/fan-control/compare/v1.0...v1.0.1
-[1.0]: https://github.com/Kombuchelada/fan-control/releases/tag/v1.0
+[Unreleased]: https://github.com/Kombuchelada/fanwise/compare/v1.2...HEAD
+[1.2]: https://github.com/Kombuchelada/fanwise/compare/v1.1.1...v1.2
+[1.1.1]: https://github.com/Kombuchelada/fanwise/compare/v1.1...v1.1.1
+[1.1]: https://github.com/Kombuchelada/fanwise/compare/v1.0.2...v1.1
+[1.0.2]: https://github.com/Kombuchelada/fanwise/compare/v1.0.1...v1.0.2
+[1.0.1]: https://github.com/Kombuchelada/fanwise/compare/v1.0...v1.0.1
+[1.0]: https://github.com/Kombuchelada/fanwise/releases/tag/v1.0

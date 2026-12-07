@@ -49,7 +49,7 @@ def load_feed(path):
         return ET.parse(path, parser)
     rss = ET.Element("rss", {"version": "2.0"})
     channel = ET.SubElement(rss, "channel")
-    ET.SubElement(channel, "title").text = "Fan Control"
+    ET.SubElement(channel, "title").text = "Fanwise"
     ET.SubElement(channel, "language").text = "en"
     return ET.ElementTree(rss)
 

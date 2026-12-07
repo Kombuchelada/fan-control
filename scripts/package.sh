@@ -1,6 +1,6 @@
 #!/bin/sh
-# Builds the app and packages it for distribution as build/Fan-Control.zip and, with an
-# installer certificate, build/Fan-Control.pkg.
+# Builds the app and packages it for distribution as build/Fanwise.zip and, with an
+# installer certificate, build/Fanwise.pkg.
 #
 #   scripts/package.sh
 #       ad-hoc signed zip (Gatekeeper will block it on other Macs)
@@ -17,8 +17,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-APP="build/Fan Control.app"
-ZIP="build/Fan-Control.zip"
+APP="build/Fanwise.app"
+ZIP="build/Fanwise.zip"
 
 zip_app() {
     rm -f "$ZIP"
@@ -63,5 +63,5 @@ fi
 shasum -a 256 "$ZIP"
 
 if [ -n "${INSTALLER_IDENTITY:-}" ]; then
-    scripts/make-pkg.sh "$APP" build/Fan-Control.pkg
+    scripts/make-pkg.sh "$APP" build/Fanwise.pkg
 fi

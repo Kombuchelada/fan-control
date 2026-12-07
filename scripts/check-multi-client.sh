@@ -1,5 +1,5 @@
 #!/bin/sh
-# Integration check against the installed helper: when two Fan Control apps share it
+# Integration check against the installed helper: when two Fanwise apps share it
 # (two user accounts), one app quitting must not take the fans away from the other.
 #
 #   SIGN_IDENTITY="Developer ID Application: …" scripts/check-multi-client.sh
@@ -16,7 +16,7 @@ FANCTL=.build/debug/fanctl
 WORK="$(mktemp -d)"
 CLIENT="$WORK/fanctl-client"
 cp "$FANCTL" "$CLIENT"
-codesign --force --sign "$IDENTITY" --identifier app.fancontrol.FanControl "$CLIENT" 2>/dev/null
+codesign --force --sign "$IDENTITY" --identifier io.github.kombuchelada.fanwise "$CLIENT" 2>/dev/null
 
 cleanup() { [ -n "${A:-}" ] && kill "$A" 2>/dev/null; rm -rf "$WORK"; }
 trap cleanup EXIT

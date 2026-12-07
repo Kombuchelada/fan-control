@@ -1,19 +1,19 @@
 #!/bin/sh
-# Runs as root after Installer has copied Fan Control into /Applications.
+# Runs as root after Installer has copied Fanwise into /Applications.
 set -u
 
-APP="${3%/}/Applications/Fan Control.app"
-LABEL="app.fancontrol.helper"
-LEGACY_HELPER="/Library/PrivilegedHelperTools/$LABEL"
-LEGACY_PLIST="/Library/LaunchDaemons/$LABEL.plist"
+APP="${3%/}/Applications/Fanwise.app"
+LEGACY_LABEL="app.fancontrol.helper"
+LEGACY_HELPER="/Library/PrivilegedHelperTools/$LEGACY_LABEL"
+LEGACY_PLIST="/Library/LaunchDaemons/$LEGACY_LABEL.plist"
 
-# Fan Control 1.1.1 and earlier installed the helper outside the app. The app now registers the
-# copy inside its bundle, which answers to the same name, so remove the old one while Installer
-# has admin rights. Stopping it returns the fans to automatic control until the new helper is
-# allowed in System Settings › General › Login Items; when the app opens, it registers the new
-# helper for a saved curve and asks for that.
+# 1.1.1 and earlier installed the helper outside the app. The app now registers the copy inside
+# its bundle, so remove the old one while Installer has admin rights: two helpers must never
+# drive the fans at once. Stopping it returns the fans to automatic control until the new helper
+# is allowed in System Settings › General › Login Items; when the app opens, it registers the
+# new helper for a saved curve and asks for that.
 if [ -e "$LEGACY_HELPER" ] || [ -e "$LEGACY_PLIST" ]; then
-    /bin/launchctl bootout system/"$LABEL" 2>/dev/null || true
+    /bin/launchctl bootout system/"$LEGACY_LABEL" 2>/dev/null || true
     /bin/rm -f "$LEGACY_HELPER" "$LEGACY_PLIST"
 fi
 
@@ -21,7 +21,7 @@ fi
 user="$(/usr/bin/stat -f %Su /dev/console)"
 if [ -n "$user" ] && [ "$user" != "root" ] && [ "$user" != "loginwindow" ]; then
     uid="$(/usr/bin/id -u "$user")"
-    /usr/bin/pkill -x -u "$uid" FanControl 2>/dev/null && /bin/sleep 1
+    /usr/bin/pkill -x -u "$uid" Fanwise 2>/dev/null && /bin/sleep 1
     /bin/launchctl asuser "$uid" /usr/bin/sudo -u "$user" /usr/bin/open "$APP" || true
 fi
 exit 0

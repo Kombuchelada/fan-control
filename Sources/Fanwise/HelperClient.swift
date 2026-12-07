@@ -17,17 +17,17 @@ enum HelperClientError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .unreachable(let detail): "Fan Control couldn’t reach its helper. \(detail)"
+        case .unreachable(let detail): "Fanwise couldn’t reach its helper. \(detail)"
         case .helper(let message): message
         case .installFailed(let message): "The helper couldn’t be installed. \(message)"
         case .removeFailed(let message): "The helper couldn’t be removed. \(message)"
         case .needsApproval: "The helper is waiting for your approval in System Settings."
-        case .missingFromApp: "This copy of Fan Control is missing its helper. \(Self.reinstallAdvice)"
+        case .missingFromApp: "This copy of Fanwise is missing its helper. \(Self.reinstallAdvice)"
         case .cancelled: nil
         }
     }
 
-    static let reinstallAdvice = "Download and install Fan Control again."
+    static let reinstallAdvice = "Download and install Fanwise again."
 }
 
 /// Talks to the privileged helper over XPC, and registers or removes it.
@@ -75,7 +75,7 @@ final class HelperClient {
     }
 
     func restoreAutomatic() async {
-        guard connection != nil || legacyInstalled || registration == .enabled else { return }
+        guard connection != nil || registration == .enabled else { return }
         _ = try? await call { (helper: FanHelperProtocol, reply: @escaping @Sendable (String?) -> Void) in
             helper.restoreAutomatic(reply: reply)
         }
@@ -161,18 +161,18 @@ final class HelperClient {
             ? "General › Login Items & Extensions" : "General › Login Items"
     }
 
-    /// Stops and deletes the helper an earlier version installed in /Library, so the registered
-    /// one can take its Mach service name. Shows the system administrator prompt.
+    /// Stops and deletes the helper an earlier version installed in /Library, so it and the registered
+    /// one never drive the fans at once. Shows the system administrator prompt.
     func removeLegacy() throws {
         disconnect()
-        try runPrivileged(Self.removeLegacyCommand, prompt: "Fan Control needs to replace the helper an earlier version installed.")
+        try runPrivileged(Self.removeLegacyCommand, prompt: "Fanwise needs to replace the helper an earlier version installed.")
     }
 
     func uninstall() async throws {
         restoreAutomaticSynchronously()
         disconnect()
         if legacyInstalled {
-            try runPrivileged(Self.removeLegacyCommand, prompt: "Fan Control wants to remove its fan control helper.")
+            try runPrivileged(Self.removeLegacyCommand, prompt: "Fanwise wants to remove its fan control helper.")
         }
         guard registration == .enabled || registration == .requiresApproval else { return }
         do {
@@ -193,7 +193,7 @@ final class HelperClient {
 
     /// Run as root. The helper returns the fans to automatic control when launchd stops it.
     private static let removeLegacyCommand = [
-        "/bin/launchctl bootout system/\(HelperConstants.helperLabel) 2>/dev/null;",
+        "/bin/launchctl bootout system/\(HelperConstants.legacyHelperLabel) 2>/dev/null;",
         "/bin/rm -f", HelperConstants.legacyHelperPath.shellQuoted, HelperConstants.legacyPlistPath.shellQuoted,
     ].joined(separator: " ")
 

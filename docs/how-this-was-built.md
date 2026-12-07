@@ -1,6 +1,6 @@
 # How this was built
 
-I built Fan Control by directing AI agents. I didn't write the code by hand. Claude Code, run inside [T3 Code](https://github.com/pingdotgg/t3code), wrote the Swift, the C, the tests and the scripts. Every commit after the initial one, other than merges, carries a `Co-Authored-By: Claude` line, and every PR ends with "Generated with Claude Code".
+I built Fanwise by directing AI agents. I didn't write the code by hand. Claude Code, run inside [T3 Code](https://github.com/pingdotgg/t3code), wrote the Swift, the C, the tests and the scripts. Every commit after the initial one, other than merges, carries a `Co-Authored-By: Claude` line, and every PR ends with "Generated with Claude Code".
 
 My part is the rest: deciding what the app should do, finding where it falls short, checking the evidence, and deciding what ships.
 
@@ -38,7 +38,7 @@ flowchart TD
     review & audit --> pr --> me
 ```
 
-1. **An issue.** Each change starts as a GitHub issue: my request in my own words, what the agent found in the code, acceptance criteria, the testing decisions we agreed on, and what's out of scope. Issues [#8](https://github.com/Kombuchelada/fan-control/issues/8) to [#12](https://github.com/Kombuchelada/fan-control/issues/12) are live examples.
+1. **An issue.** Each change starts as a GitHub issue: my request in my own words, what the agent found in the code, acceptance criteria, the testing decisions we agreed on, and what's out of scope. Issues [#8](https://github.com/Kombuchelada/fanwise/issues/8) to [#12](https://github.com/Kombuchelada/fanwise/issues/12) are live examples.
 2. **Tickets.** An orchestrator agent breaks the issue into tickets and hands each to an implementer agent.
 3. **Test-first, in isolation.** Each implementer works test-first in its own git worktree, so parallel work doesn't collide.
 4. **Independent review.** Separate agents review the code and audit the tests.
@@ -46,21 +46,21 @@ flowchart TD
 
 ## The test gate
 
-A test has to earn its place. It must protect a real contract, and it must fail without the fix. The commit message records the reasoning. From [31d118b](https://github.com/Kombuchelada/fan-control/commit/31d118b), the dark-wake fix:
+A test has to earn its place. It must protect a real contract, and it must fail without the fix. The commit message records the reasoning. From [31d118b](https://github.com/Kombuchelada/fanwise/commit/31d118b), the dark-wake fix:
 
 > Test gate: briefMissingReadingsHoldTheSpeedThenFailSafe protects the missing-reading contract (hold, then full speed, then resume); it goes red when a missing reading means full speed at once, the old behavior, and when the hold never ends. noReadingYetFailsSafeAtOnce keeps the fail-safe for a Mac with no readable sensor. Nothing covered missing readings before; the fail-safe lived untested in FanService. No seams: both drive CurveController.update, the call the helper makes.
 
-Earlier commits, before changes started as issues, already recorded the same four questions: the contract, the regression that turns the test red, why existing tests miss it, and whether the test needs a seam in production code ([708302e](https://github.com/Kombuchelada/fan-control/commit/708302e), [69b7c5a](https://github.com/Kombuchelada/fan-control/commit/69b7c5a), [ea1a755](https://github.com/Kombuchelada/fan-control/commit/ea1a755)).
+Earlier commits, before changes started as issues, already recorded the same four questions: the contract, the regression that turns the test red, why existing tests miss it, and whether the test needs a seam in production code ([708302e](https://github.com/Kombuchelada/fanwise/commit/708302e), [69b7c5a](https://github.com/Kombuchelada/fanwise/commit/69b7c5a), [ea1a755](https://github.com/Kombuchelada/fanwise/commit/ea1a755)).
 
 ## Saying what wasn't tested
 
 PRs list what wasn't checked, so I know what I'm merging:
 
-- The installer's Apple silicon refusal: no Apple silicon Mac to test on ([#4](https://github.com/Kombuchelada/fan-control/pull/4)).
-- A real second macOS user; the console-user priority is covered by unit tests only ([#2](https://github.com/Kombuchelada/fan-control/pull/2)).
-- The 90 °C path that skips the Siri pause ([#5](https://github.com/Kombuchelada/fan-control/pull/5)).
-- Temperatures and noise under load on the retuned curves ([#6](https://github.com/Kombuchelada/fan-control/pull/6)).
-- Why the fans once stayed fast after a full wake ([#7](https://github.com/Kombuchelada/fan-control/pull/7)). `fanctl watch` is logging to catch it.
+- The installer's Apple silicon refusal: no Apple silicon Mac to test on ([#4](https://github.com/Kombuchelada/fanwise/pull/4)).
+- A real second macOS user; the console-user priority is covered by unit tests only ([#2](https://github.com/Kombuchelada/fanwise/pull/2)).
+- The 90 °C path that skips the Siri pause ([#5](https://github.com/Kombuchelada/fanwise/pull/5)).
+- Temperatures and noise under load on the retuned curves ([#6](https://github.com/Kombuchelada/fanwise/pull/6)).
+- Why the fans once stayed fast after a full wake ([#7](https://github.com/Kombuchelada/fanwise/pull/7)). `fanctl watch` is logging to catch it.
 
 ## Engineering stories
 

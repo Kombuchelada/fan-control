@@ -8,7 +8,7 @@ public struct FanReading: Sendable, Hashable, Identifiable {
     public let minimumRPM: Double
     /// The maximum the SMC lists, which is as fast as macOS runs the fan.
     public let listedMaximumRPM: Double
-    /// The fastest Fan Control runs the fan: its measured top speed where one is known
+    /// The fastest Fanwise runs the fan: its measured top speed where one is known
     /// (see `TopSpeeds`), otherwise the listed maximum.
     public let maximumRPM: Double
     public let isManual: Bool

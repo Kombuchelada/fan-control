@@ -1,6 +1,6 @@
 # Measuring the fans' true top speed
 
-Shipped in [#6](https://github.com/Kombuchelada/fan-control/pull/6), released in 1.1.
+Shipped in [#6](https://github.com/Kombuchelada/fanwise/pull/6), released in 1.1.
 
 ## Question
 

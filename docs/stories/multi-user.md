@@ -1,6 +1,6 @@
 # One user's app quitting dropped another user's curve
 
-Fixed in [#2](https://github.com/Kombuchelada/fan-control/pull/2), released in 1.0.2.
+Fixed in [#2](https://github.com/Kombuchelada/fanwise/pull/2), released in 1.0.2.
 
 ## Symptom
 

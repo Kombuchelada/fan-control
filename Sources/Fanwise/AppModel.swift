@@ -92,9 +92,9 @@ final class AppModel {
     // MARK: Profiles
 
     /// Re-applies the saved profile at launch. It only asks for anything when a saved curve
-    /// needs the helper set up first, as after updating from Fan Control 1.1.1 or earlier.
+    /// needs the helper set up first, as after updating from 1.1.1 or earlier.
     ///
-    /// Automatic is sent to the helper too: with several users running Fan Control, it
+    /// Automatic is sent to the helper too: with several users running Fanwise, it
     /// keeps a background user's curve from taking over while this user is at the screen.
     func restoreSavedProfile() async {
         let saved = UserDefaults.standard.string(forKey: Keys.profile).flatMap(FanProfile.init) ?? .automatic
@@ -103,10 +103,10 @@ final class AppModel {
         case .ready:
             await restore(saved)
         case .removeLegacy:
-            // Fan Control 1.1.1 or earlier installed the running helper. It keeps the curve going
-            // until it is replaced, which asks for the password. Launch asks only once; after a
-            // Cancel, and for users on Automatic, it is asked when they next choose a curve.
-            await restore(saved)
+            // 1.1.1 or earlier installed the running helper. It only answers the old app, so
+            // the curve waits until it is replaced, which asks for the password. Launch asks only
+            // once; after a Cancel, and for users on Automatic, it is asked when they next choose
+            // a curve.
             if saved.curve != nil, !UserDefaults.standard.bool(forKey: Keys.offeredLegacyReplacement) {
                 UserDefaults.standard.set(true, forKey: Keys.offeredLegacyReplacement)
                 select(saved)
@@ -209,10 +209,10 @@ final class AppModel {
     /// Explains where to allow the helper, and starts `wanted` once it is allowed.
     private func askForApproval(toStart wanted: FanProfile) {
         let alert = NSAlert()
-        alert.messageText = "Allow Fan Control’s helper in System Settings"
+        alert.messageText = "Allow Fanwise’s helper in System Settings"
         alert.informativeText = """
-            Fan Control sets fan speeds through a helper that macOS asks you to allow. \
-            In System Settings, go to \(HelperClient.loginItemsLocation) and turn on Fan Control \
+            Fanwise sets fan speeds through a helper that macOS asks you to allow. \
+            In System Settings, go to \(HelperClient.loginItemsLocation) and turn on Fanwise \
             under “Allow in the Background”. \(wanted.name) starts as soon as you do.
             """
         alert.addButton(withTitle: "Open System Settings")
@@ -281,7 +281,7 @@ final class AppModel {
         do {
             if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
         } catch {
-            present(error, couldnt: enabled ? "add Fan Control to your login items" : "remove Fan Control from your login items")
+            present(error, couldnt: enabled ? "add Fanwise to your login items" : "remove Fanwise from your login items")
         }
         loginItemStatus = SMAppService.mainApp.status
     }

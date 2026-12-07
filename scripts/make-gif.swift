@@ -10,7 +10,7 @@
 //
 // Consecutive identical frames are merged into one longer frame, which keeps a recording
 // of a menu that redraws once a second small. A debug build records frames for the README
-// demo with FANCONTROL_DEMO (see Sources/FanControl/DebugDemo.swift and
+// demo with FANWISE_DEMO (see Sources/Fanwise/DebugDemo.swift and
 // scripts/record-demo.sh).
 import AppKit
 import ImageIO

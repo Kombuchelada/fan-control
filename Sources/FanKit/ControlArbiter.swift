@@ -1,6 +1,6 @@
 import Foundation
 
-/// Decides which curve the helper follows when several Fan Control apps are connected,
+/// Decides which curve the helper follows when several Fanwise apps are connected,
 /// one per logged-in user.
 ///
 /// Each connected app holds one request: a curve, or nil for automatic control. The

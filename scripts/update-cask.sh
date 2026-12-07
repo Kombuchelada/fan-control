@@ -23,19 +23,19 @@ case "${2:-}" in
 *) usage ;;
 esac
 TAP="${TAP:-Kombuchelada/homebrew-tap}"
-CASK="Casks/fan-control.rb"
+CASK="Casks/fanwise.rb"
 URL="$(release_zip_url "$VERSION")"
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 echo "Downloading $URL"
-curl -fsSL -o "$WORK/Fan-Control.zip" "$URL"
-SHA="$(shasum -a 256 "$WORK/Fan-Control.zip" | cut -d' ' -f1)"
+curl -fsSL -o "$WORK/Fanwise.zip" "$URL"
+SHA="$(shasum -a 256 "$WORK/Fanwise.zip" | cut -d' ' -f1)"
 
 gh repo clone "$TAP" "$WORK/tap" -- -q
 cd "$WORK/tap"
-BRANCH="fan-control-$VERSION"
+BRANCH="fanwise-$VERSION"
 git switch -q -c "$BRANCH"
 sed -i '' -e "s/^  version \".*\"/  version \"$VERSION\"/" -e "s/^  sha256 \".*\"/  sha256 \"$SHA\"/" "$CASK"
 # The app updates itself with Sparkle, so `brew upgrade` leaves it alone (unless --greedy) and
@@ -55,8 +55,8 @@ if git diff --quiet; then
     exit 0
 fi
 git diff
-git commit -qam "fan-control $VERSION"
+git commit -qam "fanwise $VERSION"
 git push -q -u origin "$BRANCH"
 gh pr create --repo "$TAP" --base main --head "$BRANCH" \
-    --title "fan-control $VERSION" \
-    --body "Updates the fan-control cask to [$VERSION](https://github.com/$REPO/releases/tag/v$VERSION). sha256 computed from the published zip.$NOTE"
+    --title "fanwise $VERSION" \
+    --body "Updates the fanwise cask to [$VERSION](https://github.com/$REPO/releases/tag/v$VERSION). sha256 computed from the published zip.$NOTE"

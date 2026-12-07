@@ -1,25 +1,25 @@
 #!/bin/sh
-# Wraps a built (ideally notarized) Fan Control.app in a signed installer package.
+# Wraps a built (ideally notarized) Fanwise.app in a signed installer package.
 #
 #   INSTALLER_IDENTITY="Developer ID Installer: …" [NOTARY_PROFILE=<profile>] \
-#       scripts/make-pkg.sh "<path to Fan Control.app>" [output.pkg]
+#       scripts/make-pkg.sh "<path to Fanwise.app>" [output.pkg]
 #
 # The package installs the app into /Applications, then (as root) removes a helper installed by
-# Fan Control 1.1.1 or earlier and starts the app for the user at the screen. It refuses to install on Apple
+# 1.1.1 or earlier and starts the app for the user at the screen. It refuses to install on Apple
 # silicon or before macOS 14. With NOTARY_PROFILE set, the package is notarized and stapled.
 set -eu
 cd "$(dirname "$0")/.."
 
-APP_SRC="${1:?usage: scripts/make-pkg.sh <Fan Control.app> [output.pkg]}"
-OUT="${2:-build/Fan-Control.pkg}"
+APP_SRC="${1:?usage: scripts/make-pkg.sh <Fanwise.app> [output.pkg]}"
+OUT="${2:-build/Fanwise.pkg}"
 IDENTITY="${INSTALLER_IDENTITY:?set INSTALLER_IDENTITY to a \"Developer ID Installer: …\" certificate}"
-PKG_ID="app.fancontrol.FanControl.pkg"
+PKG_ID="io.github.kombuchelada.fanwise.pkg"
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP_SRC/Contents/Info.plist")"
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/root" "$WORK/scripts" "$WORK/packages"
-ditto "$APP_SRC" "$WORK/root/Fan Control.app"
+ditto "$APP_SRC" "$WORK/root/Fanwise.app"
 cp Resources/pkg/postinstall "$WORK/scripts/postinstall"
 
 # Installer "relocates" bundles by default: if a copy with the same bundle ID exists
@@ -30,17 +30,17 @@ pkgbuild --analyze --root "$WORK/root" "$WORK/component.plist" >/dev/null
 pkgbuild --root "$WORK/root" --component-plist "$WORK/component.plist" \
     --install-location /Applications --scripts "$WORK/scripts" \
     --identifier "$PKG_ID" --version "$VERSION" \
-    "$WORK/packages/FanControl.pkg" >/dev/null
+    "$WORK/packages/Fanwise.pkg" >/dev/null
 
 # Start from the distribution productbuild would generate, then add a title, the macOS
 # minimum and an Intel-only check. (hostArchitectures="x86_64" alone would make Apple
-# silicon Macs offer to install Rosetta instead of explaining that Fan Control can't work.)
-productbuild --synthesize --package "$WORK/packages/FanControl.pkg" "$WORK/distribution.xml" >/dev/null
+# silicon Macs offer to install Rosetta instead of explaining that Fanwise can't work.)
+productbuild --synthesize --package "$WORK/packages/Fanwise.pkg" "$WORK/distribution.xml" >/dev/null
 python3 - "$WORK/distribution.xml" <<'PY'
 import sys
 path = sys.argv[1]
 xml = open(path).read()
-extra = '''    <title>Fan Control</title>
+extra = '''    <title>Fanwise</title>
     <options customize="never" require-scripts="false" hostArchitectures="x86_64,arm64"/>
     <domains enable_localSystem="true" enable_anywhere="false" enable_currentUserHome="false"/>
     <allowed-os-versions>
@@ -51,8 +51,8 @@ extra = '''    <title>Fan Control</title>
     function intelOnly() {
         if (system.sysctl('hw.optional.arm64') == 1) {
             my.result.type = 'Fatal';
-            my.result.title = 'Fan Control requires an Intel Mac';
-            my.result.message = 'Fan Control controls the fans of Intel Macs. Macs with Apple silicon manage their fans differently and aren\\'t supported.';
+            my.result.title = 'Fanwise requires an Intel Mac';
+            my.result.message = 'Fanwise controls the fans of Intel Macs. Macs with Apple silicon manage their fans differently and aren\\'t supported.';
             return false;
         }
         return true;

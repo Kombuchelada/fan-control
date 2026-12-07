@@ -1,13 +1,13 @@
 #if DEBUG
 import AppKit
 
-/// Development aid: with FANCONTROL_SNAPSHOT=<dir> set, renders the app's own menu and
+/// Development aid: with FANWISE_SNAPSHOT=<dir> set, renders the app's own menu and
 /// Settings window to PNGs (no screen-recording permission needed), then quits.
 @MainActor
 enum DebugSnapshot {
     static func runIfRequested(statusItemMenu: NSMenu?, button: NSStatusBarButton?, showSettings: @escaping () -> Void) {
-        guard let dir = ProcessInfo.processInfo.environment["FANCONTROL_SNAPSHOT"], let menu = statusItemMenu else { return }
-        let appearance = ProcessInfo.processInfo.environment["FANCONTROL_APPEARANCE"].map { NSAppearance.Name(rawValue: $0) }
+        guard let dir = ProcessInfo.processInfo.environment["FANWISE_SNAPSHOT"], let menu = statusItemMenu else { return }
+        let appearance = ProcessInfo.processInfo.environment["FANWISE_APPEARANCE"].map { NSAppearance.Name(rawValue: $0) }
         if let appearance { NSApp.appearance = NSAppearance(named: appearance) }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {

@@ -16,7 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.startRefreshing(fast: false)
         #if DEBUG
         // Snapshot runs must not take the fans away from a running copy of the app.
-        if ProcessInfo.processInfo.environment["FANCONTROL_SNAPSHOT"] != nil {
+        if ProcessInfo.processInfo.environment["FANWISE_SNAPSHOT"] != nil {
             statusMenu.runDebugSnapshotIfRequested()
             return
         }
