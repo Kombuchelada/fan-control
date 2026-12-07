@@ -8,7 +8,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-STALE='Fan Control|[Ff]an-[Cc]ontrol|[Ff][Aa][Nn][Cc][Oo][Nn][Tt][Rr][Oo][Ll]'
+# The spaced name also as a shell escapes it (Fan\ Control) and as a URL does (Fan%20Control).
+STALE='Fan( |\\ |%20)Control|[Ff]an-[Cc]ontrol|[Ff][Aa][Nn][Cc][Oo][Nn][Tt][Rr][Oo][Ll]'
 
 # One rule per line: a path (a directory ends in /), a tab, and an extended regular expression
 # for the text that may stay in it. Text matching the expression is taken out of a line before
@@ -33,10 +34,14 @@ Resources/pkg/postinstall	LEGACY_LABEL="app\.fancontrol\.helper"'
 # link definitions at the end (which point at the current repository).
 history="$(grep -n -m 1 '^## \[[0-9]' CHANGELOG.md | cut -d: -f1)"
 
+# Outside a checkout git fails, and so does this check. git grep exits 1 when nothing matches.
+paths="$(git ls-files --cached --others --exclude-standard)"
+lines="$(git grep --untracked -n -I -E "$STALE" -- . ':!scripts/check-names.sh')" || [ $? -eq 1 ]
+
 stale="$(
     {
-        git ls-files --cached --others --exclude-standard | grep -E "$STALE" | sed 's/.*/&:0:&/'
-        git grep --untracked -n -I -E "$STALE" -- . ':!scripts/check-names.sh' || true
+        printf '%s\n' "$paths" | grep -E "$STALE" | sed 's/.*/&:0:&/'
+        [ -z "$lines" ] || printf '%s\n' "$lines"
     } | STALE="$STALE" ALLOWED="$ALLOWED" awk -v history="${history:-0}" '
         BEGIN {
             # From the environment, since awk -v would read the backslashes as escapes.
