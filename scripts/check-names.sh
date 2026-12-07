@@ -1,8 +1,9 @@
 #!/bin/sh
 # Fails if the app's old name is left where it shouldn't be. The app was called Fan Control
 # until it became Fanwise (#27). The old name may stay only where ALLOWED below lets it:
-# history, the identifiers that moving users over from the old app needs, and the
-# "formerly" lines that keep old searches finding the app. Run by scripts/test.sh.
+# history (the stories, and the release notes in CHANGELOG.md and site/appcast.xml), the
+# identifiers that moving users over from the old app needs, and the "formerly" lines that
+# keep old searches finding the app. Run by scripts/test.sh.
 #
 # Checks the text of every tracked or untracked (but not ignored) file, and every path.
 set -eu
@@ -15,6 +16,7 @@ STALE='Fan( |\\ |%20)Control|[Ff]an-[Cc]ontrol|[Ff][Aa][Nn][Cc][Oo][Nn][Tt][Rr][
 # for the text that may stay in it. Text matching the expression is taken out of a line before
 # the line is checked, so the rest of the line must still be clean.
 ALLOWED='docs/stories/	.*
+site/appcast.xml	.*
 CHANGELOG.md	formerly Fan Control
 CHANGELOG.md	Moving over from Fan Control:
 README.md	formerly Fan Control
