@@ -27,6 +27,7 @@ public enum LegacyAppHandOver: Equatable, Sendable {
         case removeOldApp
         /// Leave the fans to macOS: the old app's helper may still be running.
         case leaveFansToMacOS
+        /// Leave the fans to macOS until this time, when the old app's helper has exited.
         case waitForOldHelper(until: Date)
         /// Nothing stands in the way of Fanwise's helper: go on with `HelperInstallation.nextStep`.
         case proceed
@@ -34,11 +35,12 @@ public enum LegacyAppHandOver: Equatable, Sendable {
 
     public func nextStep(at now: Date) -> Step {
         switch self {
-        case .absent: .proceed
-        case .installed: .removeOldApp
-        case .kept: .leaveFansToMacOS
+        case .absent: return .proceed
+        case .installed: return .removeOldApp
+        case .kept: return .leaveFansToMacOS
         case .removed(let removal):
-            now < removal + Self.oldHelperExitTime ? .waitForOldHelper(until: removal + Self.oldHelperExitTime) : .proceed
+            let helperGone = removal + Self.oldHelperExitTime
+            return now < helperGone ? .waitForOldHelper(until: helperGone) : .proceed
         }
     }
 }
