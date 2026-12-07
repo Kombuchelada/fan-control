@@ -59,8 +59,9 @@ import Testing
         (Settings.none, Settings.none, Settings.none, false),
     ])
     func migratesOnce(old: Settings, new: Settings, expected: Settings, copied: Bool) {
-        let oldDefaults = Self.suite()
-        let newDefaults = Self.suite()
+        let row = "\(old.testDescription) \(new.testDescription)"
+        let oldDefaults = Self.suite("old", row)
+        let newDefaults = Self.suite("new", row)
         defer { Self.remove(oldDefaults, newDefaults) }
         old.write(to: oldDefaults.defaults)
         new.write(to: newDefaults.defaults)
@@ -76,9 +77,13 @@ import Testing
         #expect(Settings(newDefaults.defaults) == .none)
     }
 
-    private static func suite() -> (name: String, defaults: UserDefaults) {
-        let name = "SettingsMigrationTests.\(UUID().uuidString)"
-        return (name, UserDefaults(suiteName: name)!)
+    /// A suite named for its row, so the rows can run at once and a run leaves at most one
+    /// preferences file per suite behind, which the next run starts by clearing.
+    private static func suite(_ role: String, _ row: String) -> (name: String, defaults: UserDefaults) {
+        let name = "SettingsMigrationTests.\(role).\(String(row.map { $0.isLetter || $0.isNumber ? $0 : "_" }))"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        return (name, defaults)
     }
 
     private static func remove(_ suites: (name: String, defaults: UserDefaults)...) {
