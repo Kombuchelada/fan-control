@@ -37,11 +37,14 @@ import Testing
     }
 
     @Test(arguments: [
-        // The first launch after using the old app: everything comes over, false included.
+        // The first launch after using the old app: the settings come over, false included. The
+        // old app's offer to replace a 1.1.1 helper doesn't: Fanwise makes its own, which keeps
+        // a saved curve from waiting on a helper Fanwise can't reach.
         (
             Settings(profile: "performance", showsTemperature: false, offeredLegacyReplacement: true), Settings.none,
-            Settings(profile: "performance", showsTemperature: false, offeredLegacyReplacement: true), true
+            Settings(profile: "performance", showsTemperature: false), true
         ),
+        (Settings(offeredLegacyReplacement: true), Settings.none, Settings.none, false),
         // What Fanwise already has wins; the rest still comes over.
         (
             Settings(profile: "performance", showsTemperature: true), Settings(profile: "quiet"),
