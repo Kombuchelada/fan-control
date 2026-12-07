@@ -20,11 +20,11 @@ else
 fi
 
 # Two helpers must never drive the fans at once, so the old app and its helper go while Installer
-# has admin rights. Quitting the old app first keeps it from asking launchd to start its helper
-# again. Stopping the helper returns the fans to automatic control until Fanwise's helper is
-# allowed in System Settings › General › Login Items; when Fanwise opens, it registers its helper
-# for a saved curve and asks for that.
-[ -n "$uid" ] && /usr/bin/pkill -x -u "$uid" "$LEGACY_EXECUTABLE" 2>/dev/null && /bin/sleep 1
+# has admin rights. Quitting the old app first, for every logged-in user, keeps it from asking
+# launchd to start its helper again. Stopping the helper returns the fans to automatic control
+# until Fanwise's helper is allowed in System Settings › General › Login Items; when Fanwise opens,
+# it registers its helper for a saved curve and asks for that.
+/usr/bin/pkill -x "$LEGACY_EXECUTABLE" 2>/dev/null && /bin/sleep 1
 /bin/launchctl bootout system/"$LEGACY_LABEL" 2>/dev/null || true
 
 # Only the old app itself: something else may have the same name.
