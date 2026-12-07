@@ -15,12 +15,18 @@ STALE='Fan Control|[Ff]an-[Cc]ontrol|[Ff][Aa][Nn][Cc][Oo][Nn][Tt][Rr][Oo][Ll]'
 # the line is checked, so the rest of the line must still be clean.
 ALLOWED='docs/stories/	.*
 CHANGELOG.md	formerly Fan Control
+CHANGELOG.md	Moving over from Fan Control:
 README.md	formerly Fan Control
+README.md	Moving over from Fan Control,
 README.md	Macs Fan Control
 README.md	(system/|/Library/PrivilegedHelperTools/|/Library/LaunchDaemons/)app\.fancontrol\.helper
 site/index.html	formerly Fan Control
 Sources/FanKit/HelperProtocol.swift	legacyAppIdentifier = "app\.fancontrol\.FanControl"
+Sources/FanKit/HelperProtocol.swift	legacyAppName = "Fan Control"
 Sources/FanKit/HelperProtocol.swift	legacyHelperLabel = "app\.fancontrol\.helper"
+Resources/pkg/postinstall	LEGACY_APP="\$\{3%/\}/Applications/Fan Control\.app"
+Resources/pkg/postinstall	LEGACY_APP_ID="app\.fancontrol\.FanControl"
+Resources/pkg/postinstall	LEGACY_EXECUTABLE="FanControl"
 Resources/pkg/postinstall	LEGACY_LABEL="app\.fancontrol\.helper"'
 
 # CHANGELOG.md's released sections are history: from the first "## [<version>]" heading to the

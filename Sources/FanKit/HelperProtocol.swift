@@ -11,6 +11,8 @@ public enum HelperConstants {
     /// Bundle identifier of the app under its old name, before it became Fanwise. Its
     /// defaults domain holds the settings of users moving over from it.
     public static let legacyAppIdentifier = "app.fancontrol.FanControl"
+    /// The app's old name, also the name of its bundle in /Applications (with ".app").
+    public static let legacyAppName = "Fan Control"
     /// Label and Mach service name of the old app's helper, both the one 1.2 registers from
     /// inside the app and the one 1.1.1 and earlier installed in /Library. Never connect to it:
     /// a request to it makes launchd start the old helper again.

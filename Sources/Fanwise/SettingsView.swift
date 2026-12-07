@@ -106,22 +106,15 @@ struct GeneralSettingsView: View {
             }
 
             Section {
-                switch model.helperInstallation.nextStep {
-                case .register:
-                    helperRow("Installed the first time you choose a fan curve.")
-                case .awaitApproval:
-                    helperRow("Waiting for you to turn on Fanwise in System Settings › \(HelperClient.loginItemsLocation).") {
-                        Button("Open Login Items…") { model.openLoginItemsSettings() }
-                        uninstallButton
-                    }
-                case .ready:
-                    helperRow("Installed. Lets Fanwise set fan speeds.") { uninstallButton }
-                case .removeLegacy:
-                    helperRow("Installed by an earlier version. Fanwise replaces it the next time you choose a fan curve.") {
-                        uninstallButton
-                    }
-                case .reinstallApp:
-                    helperRow("Missing from this copy of Fanwise. \(HelperClientError.reinstallAdvice)")
+                switch model.handOverStep {
+                case .removeOldApp, .leaveFansToMacOS:
+                    helperRow(
+                        "Not started while \(HelperConstants.legacyAppName), Fanwise’s old name, is installed: macOS controls the fans. Fanwise offers to move it to the Trash the next time you choose a fan curve."
+                    )
+                case .waitForOldHelper:
+                    helperRow("Starting once \(HelperConstants.legacyAppName)’s helper has stopped.")
+                case .proceed:
+                    ownHelperRow
                 }
             }
         }
@@ -137,6 +130,26 @@ struct GeneralSettingsView: View {
             model.refreshLoginItemStatus()
             model.refreshHelper()
             updater?.refresh()
+        }
+    }
+
+    @ViewBuilder private var ownHelperRow: some View {
+        switch model.helperInstallation.nextStep {
+        case .register:
+            helperRow("Installed the first time you choose a fan curve.")
+        case .awaitApproval:
+            helperRow("Waiting for you to turn on Fanwise in System Settings › \(HelperClient.loginItemsLocation).") {
+                Button("Open Login Items…") { model.openLoginItemsSettings() }
+                uninstallButton
+            }
+        case .ready:
+            helperRow("Installed. Lets Fanwise set fan speeds.") { uninstallButton }
+        case .removeLegacy:
+            helperRow("Installed by an earlier version. Fanwise replaces it the next time you choose a fan curve.") {
+                uninstallButton
+            }
+        case .reinstallApp:
+            helperRow("Missing from this copy of Fanwise. \(HelperClientError.reinstallAdvice)")
         }
     }
 

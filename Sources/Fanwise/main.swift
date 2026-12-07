@@ -23,7 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // A demo recording drives the fans itself, so it skips restoring the saved curve.
         if statusMenu.runDebugDemoIfRequested() { return }
         #endif
-        Task { await model.restoreSavedProfile() }
+        Task { await model.finishLaunching() }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

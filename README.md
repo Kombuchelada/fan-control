@@ -99,6 +99,8 @@ The curve you chose starts as soon as you allow it, and from then on macOS start
 
 **Updating from 1.1.1 or earlier,** which installed the helper in `/Library` instead: the old helper has to go before the new one can run. The installer package removes it for you. Otherwise Fanwise asks for your administrator password to remove it, the first time it opens with a curve saved or when you next choose a curve. Either way, macOS controls the fans from the moment the old helper is removed until you allow the new one as above.
 
+**Moving over from Fan Control,** as Fanwise used to be called: the first time Fanwise opens, it brings over your fan curve and menu bar setting and adds itself to your login items. The old app and its helper have to go first, so that two helpers never drive the fans at once. The installer package removes them for you. Otherwise Fanwise asks to quit the old app and move it to the Trash, which may ask for an administrator's password; until it's gone and its helper has stopped a few seconds later, macOS controls the fans. Then allow Fanwise's helper as above.
+
 ## Using it
 
 **Choose a fan curve.** Click the fan icon in the menu bar and pick a curve. The first time you choose anything other than Automatic, macOS asks you to allow Fanwise's helper (see [Allowing the helper](#allowing-the-helper)). After that, switching curves is instant.
@@ -278,7 +280,7 @@ To release version 1.3:
 
    It also adds `auto_updates true` to the cask if it isn't there yet, so `brew upgrade` leaves updating to the app. For the first release that updates itself, add `--no-auto-updates`: `brew upgrade` skips casks marked `auto_updates`, so people who installed an earlier version with Homebrew, which can't update itself, would never get it. From the next release on, leave the flag off.
 
-The installer copies the app into `/Applications` (never into another copy elsewhere), then its `postinstall` script (`Resources/pkg/postinstall`) removes a helper installed by 1.1.1 or earlier and opens the app for the user at the screen. It refuses to install on Apple silicon or before macOS 14.
+The installer copies the app into `/Applications` (never into another copy elsewhere), then its `postinstall` script (`Resources/pkg/postinstall`) quits and deletes the app under its old name and stops its helper, removes a helper installed by 1.1.1 or earlier, forgets the old package's receipt, and opens the app for the user at the screen. It refuses to install on Apple silicon or before macOS 14.
 
 The repository and the appcast's address are set in `scripts/release.env` (`REPO`, `SPARKLE_FEED_URL`), which the build and release scripts read. Change them there if the project moves, or override either with an environment variable of the same name.
 

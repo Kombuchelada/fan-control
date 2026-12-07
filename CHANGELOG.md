@@ -7,6 +7,7 @@ All notable changes to Fanwise are listed here. The format follows [Keep a Chang
 ### Changed
 
 - The app is now called Fanwise (formerly Fan Control), and the project lives at [github.com/Kombuchelada/fanwise](https://github.com/Kombuchelada/fanwise) with its website at [kombuchelada.github.io/fanwise](https://kombuchelada.github.io/fanwise/). Downloads are `Fanwise.zip` and `Fanwise.pkg`, and the Homebrew cask is `fanwise`. The app's bundle identifier is now `io.github.kombuchelada.fanwise` and its helper's `io.github.kombuchelada.fanwise.helper`, so macOS lists Fanwise separately in **Login Items & Extensions**.
+- Moving over from Fan Control: the first time Fanwise opens, it brings over your fan curve and menu bar setting and adds itself to your login items. It then quits the old app and moves it to the Trash, after asking, so that two helpers never drive the fans at once; until then macOS controls the fans. The installer package removes the old app for you.
 
 ## [1.2] - 2026-12-06
 

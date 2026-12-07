@@ -18,6 +18,12 @@ final class AppModel {
     private(set) var isApplying = false
     /// A curve chosen while the helper waited for approval, applied as soon as it is allowed.
     @ObservationIgnored private var pendingProfile: FanProfile?
+    /// Where the app under its old name stands. Its helper must be gone before Fanwise's runs.
+    @ObservationIgnored private var legacyApp = LegacyAppHandOver.absent
+    /// What the app under its old name still stands in the way of, for the Settings window.
+    private(set) var handOverStep = LegacyAppHandOver.Step.proceed
+    /// Whether this launch carried settings over from the app under its old name.
+    @ObservationIgnored private let movedOverSettings: Bool
 
     var showsTemperatureInMenuBar: Bool {
         didSet {
@@ -39,13 +45,13 @@ final class AppModel {
     @ObservationIgnored private let smc = try? SMC()
     @ObservationIgnored private var refreshTimer: Timer?
 
-    private enum Keys {
-        static let profile = "FanProfile"
-        static let showsTemperature = "ShowsTemperatureInMenuBar"
-        static let offeredLegacyReplacement = "OfferedLegacyHelperReplacement"
-    }
+    private typealias Keys = SettingsKey
 
     init() {
+        movedOverSettings =
+            UserDefaults(suiteName: HelperConstants.legacyAppIdentifier).map {
+                SettingsMigration.run(from: $0, to: .standard)
+            } ?? false
         showsTemperatureInMenuBar = UserDefaults.standard.bool(forKey: Keys.showsTemperature)
         helperInstallation = helper.installation
         helper.onInterrupted = { [weak self] in self?.helperDidRestart() }
@@ -89,6 +95,76 @@ final class AppModel {
         }
     }
 
+    // MARK: Launch
+
+    /// Moves a user of the app under its old name over, then re-applies the saved profile.
+    func finishLaunching() async {
+        if movedOverSettings { openAtLoginAfterMovingOver() }
+        legacyApp = LegacyApp.isPresent ? .installed : .absent
+        guard await handOverFromLegacyApp() else { return }
+        await restoreSavedProfile()
+    }
+
+    /// The old app's login item can't be read without root (macOS keeps login items per app, in
+    /// a root-only database), so users moving over get Fanwise's: the old one goes with the old app.
+    private func openAtLoginAfterMovingOver() {
+        guard SMAppService.mainApp.status != .enabled else { return }
+        do { try SMAppService.mainApp.register() } catch {
+            log.error("Couldn’t add Fanwise to the login items: \(error.localizedDescription)")
+        }
+        loginItemStatus = SMAppService.mainApp.status
+    }
+
+    /// Gets the app under its old name out of the way of Fanwise's helper: removes it, after
+    /// asking, and waits for its helper to exit. Returns whether Fanwise may register, start or
+    /// contact its own helper; until then the fans stay with macOS.
+    private func handOverFromLegacyApp() async -> Bool {
+        while true {
+            let step = legacyApp.nextStep(at: .now)
+            if step != handOverStep {
+                handOverStep = step
+                onDisplayChange?()
+            }
+            switch step {
+            case .proceed:
+                return true
+            case .leaveFansToMacOS:
+                return false
+            case .removeOldApp:
+                legacyApp = await removeLegacyApp() ? .removed(at: .now) : .kept
+            case .waitForOldHelper(let until):
+                try? await Task.sleep(for: .seconds(max(0, until.timeIntervalSinceNow)))
+            }
+        }
+    }
+
+    /// Explains why the app under its old name has to go, then quits it and moves it to the Trash.
+    /// Returns whether it is gone.
+    private func removeLegacyApp() async -> Bool {
+        let name = HelperConstants.legacyAppName
+        let alert = NSAlert()
+        alert.messageText = "\(name) is now Fanwise"
+        alert.informativeText = """
+            Fanwise is the new name of \(name), and it has brought your settings over. The two \
+            can’t both control the fans, so Fanwise quits \(name) and moves it to the Trash. \
+            macOS may ask for an administrator’s password. Until \(name) is gone, macOS \
+            controls the fans.
+            """
+        alert.addButton(withTitle: "Move to Trash")
+        alert.addButton(withTitle: "Keep \(name)").keyEquivalent = "\u{1b}"
+        NSApp.activate()
+        guard alert.runModal() == .alertFirstButtonReturn else { return false }
+        do {
+            try await LegacyApp.remove()
+            return true
+        } catch CocoaError.userCancelled {
+            return false
+        } catch {
+            present(error, couldnt: "move \(name) to the Trash")
+            return false
+        }
+    }
+
     // MARK: Profiles
 
     /// Re-applies the saved profile at launch. It only asks for anything when a saved curve
@@ -96,7 +172,7 @@ final class AppModel {
     ///
     /// Automatic is sent to the helper too: with several users running Fanwise, it
     /// keeps a background user's curve from taking over while this user is at the screen.
-    func restoreSavedProfile() async {
+    private func restoreSavedProfile() async {
         let saved = UserDefaults.standard.string(forKey: Keys.profile).flatMap(FanProfile.init) ?? .automatic
         refreshHelper()
         switch helperInstallation.nextStep {
@@ -156,6 +232,9 @@ final class AppModel {
                 refreshHelper()
                 onDisplayChange?()
             }
+            // Choosing a curve offers again to remove the app under its old name, if it was kept.
+            if newProfile.curve != nil, legacyApp == .kept { legacyApp = .installed }
+            guard await handOverFromLegacyApp() else { return }
             do {
                 if newProfile.curve != nil { try ensureHelper() }
                 try await sendWhileHelperStarts(newProfile)
@@ -234,7 +313,14 @@ final class AppModel {
             helperInstallation = installation
             onDisplayChange?()
         }
-        if installation.nextStep == .ready, let pending = pendingProfile, !isApplying {
+        // The user may have removed a kept old app themselves; its helper still needs time to exit.
+        if legacyApp == .kept, !LegacyApp.isPresent { legacyApp = .removed(at: .now) }
+        let step = legacyApp.nextStep(at: .now)
+        if step != handOverStep {
+            handOverStep = step
+            onDisplayChange?()
+        }
+        if step == .proceed, installation.nextStep == .ready, let pending = pendingProfile, !isApplying {
             select(pending)
         }
     }
