@@ -1,6 +1,6 @@
 # Signed, notarized releases and an installer
 
-Shipped in [#1](https://github.com/Kombuchelada/fan-control/pull/1) (1.0.1) and [#4](https://github.com/Kombuchelada/fan-control/pull/4).
+Shipped in [#1](https://github.com/Kombuchelada/fanwise/pull/1) (1.0.1) and [#4](https://github.com/Kombuchelada/fanwise/pull/4).
 
 ## Goal
 

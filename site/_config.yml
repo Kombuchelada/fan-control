@@ -2,14 +2,14 @@
 # every page reads the name, tagline, repository and Homebrew command from these lines.
 # After changing name or tagline, regenerate the social image with
 # `swift scripts/make-social-image.swift` (it reads this file).
-name: Fan Control
+name: Fanwise
 tagline: Keep your Intel Mac cool and fast
-repository: https://github.com/Kombuchelada/fan-control
-brew_install: brew install --cask kombuchelada/tap/fan-control
+repository: https://github.com/Kombuchelada/fanwise
+brew_install: brew install --cask kombuchelada/tap/fanwise
 
 # Where the site is served. These follow the repository's owner and name on GitHub Pages.
 url: https://kombuchelada.github.io
-baseurl: /fan-control
+baseurl: /fanwise
 
 # One sentence for search results and link previews, used when a page doesn't set its own.
 description: >-

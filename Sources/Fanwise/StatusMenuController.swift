@@ -33,8 +33,8 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         self.updater = updater
         super.init()
         statusItem.behavior = []
-        statusItem.autosaveName = "FanControlStatusItem"
-        statusItem.button?.setAccessibilityTitle("Fan Control")
+        statusItem.autosaveName = "FanwiseStatusItem"
+        statusItem.button?.setAccessibilityTitle("Fanwise")
         menu.delegate = self
         menu.autoenablesItems = true
         statusItem.menu = menu
@@ -80,7 +80,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         settings.target = self
         settings.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: nil)
         menu.addItem(settings)
-        let about = NSMenuItem(title: "About Fan Control", action: #selector(showAbout), keyEquivalent: "")
+        let about = NSMenuItem(title: "About Fanwise", action: #selector(showAbout), keyEquivalent: "")
         about.target = self
         about.image = NSImage(systemSymbolName: "info.circle", accessibilityDescription: nil)
         menu.addItem(about)
@@ -94,7 +94,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             updateItem = nil
         }
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Quit Fan Control", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: "Quit Fanwise", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
 
     private func addReading(_ title: String, symbol: String) -> MenuReadingView {
@@ -127,7 +127,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     private func updateButton() {
         guard let button = statusItem.button else { return }
         let symbol = model.profile == .automatic ? "fan" : "fan.fill"
-        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Fan Control")
+        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Fanwise")
         image?.isTemplate = true
         button.image = image
 
@@ -141,7 +141,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             button.title = ""
             button.imagePosition = .imageOnly
         }
-        button.toolTip = "Fan Control — \(model.profile.name)"
+        button.toolTip = "Fanwise — \(model.profile.name)"
     }
 
     /// Offers an update a scheduled check found (`Updater.hasUpdateWaiting`) in place of

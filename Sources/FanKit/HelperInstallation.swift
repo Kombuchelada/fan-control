@@ -23,7 +23,7 @@ public struct HelperInstallation: Equatable, Sendable {
     }
 
     public var registration: Registration
-    /// Whether a helper installed by Fan Control 1.1.1 or earlier is still on disk.
+    /// Whether a helper installed by 1.1.1 or earlier is still on disk.
     public var legacyInstalled: Bool
 
     public init(registration: Registration, legacyInstalled: Bool) {
@@ -34,7 +34,7 @@ public struct HelperInstallation: Equatable, Sendable {
     public var nextStep: Step {
         switch registration {
         case .notFound: .reinstallApp
-        // The legacy helper answers to the same Mach service name as the registered one,
+        // The legacy helper drives the fans as well as the registered one would,
         // so it goes first: two helpers must never run at once.
         case _ where legacyInstalled: .removeLegacy
         case .notRegistered: .register

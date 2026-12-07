@@ -12,9 +12,9 @@
 //                            faster than the maximum the SMC lists. Steps every fan's target
 //                            up from that maximum until its speed stops rising, then returns
 //                            the fans to automatic control. Loud, and takes a minute or two.
-//                            Choose Automatic in Fan Control first.
+//                            Choose Automatic in Fanwise first.
 //   fanctl client <profile> [seconds] [--release]
-//                            act as a Fan Control app: ask the installed helper to follow
+//                            act as a Fanwise app: ask the installed helper to follow
 //                            <profile>, stay connected for [seconds], optionally ask for
 //                            automatic control as the app does when it quits, then disconnect.
 //                            The helper only accepts clients signed like the app, so sign a
@@ -71,7 +71,7 @@ case "top-speed":
     let fans = ThermalSensors.fans(smc)
     guard !fans.isEmpty else { fail("this Mac has no fans") }
     guard fans.allSatisfy({ !$0.isManual }) else {
-        fail("a fan curve is active: choose Automatic in Fan Control (or quit it) first")
+        fail("a fan curve is active: choose Automatic in Fanwise (or quit it) first")
     }
     func restore() { for fan in fans { try? setForced(fan.index, false) } }
     // Don't leave the fans forced if the run is interrupted.

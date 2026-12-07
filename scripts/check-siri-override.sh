@@ -20,7 +20,7 @@ FANCTL=.build/debug/fanctl
 WORK="$(mktemp -d)"
 CLIENT="$WORK/fanctl-client"
 cp "$FANCTL" "$CLIENT"
-codesign --force --sign "$IDENTITY" --identifier app.fancontrol.FanControl "$CLIENT" 2>/dev/null
+codesign --force --sign "$IDENTITY" --identifier io.github.kombuchelada.fanwise "$CLIENT" 2>/dev/null
 
 cleanup() {
     [ -n "${A:-}" ] && kill "$A" 2>/dev/null

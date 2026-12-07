@@ -1,7 +1,8 @@
+import FanKit
 import Foundation
 import SystemConfiguration
 
-/// The user at the screen, which decides whose fan curve wins when several users run Fan Control.
+/// The user at the screen, which decides whose fan curve wins when several users run Fanwise.
 enum ConsoleUser {
     /// The uid of the user at the screen, or nil at the login window.
     static func current() -> uid_t? {
@@ -21,7 +22,7 @@ enum ConsoleUser {
             retain: nil, release: nil, copyDescription: nil)
         guard
             let store = SCDynamicStoreCreate(
-                nil, "app.fancontrol.helper" as CFString,
+                nil, HelperConstants.helperLabel as CFString,
                 { _, _, info in
                     guard let info else { return }
                     Unmanaged<Watcher>.fromOpaque(info).takeUnretainedValue().onChange()

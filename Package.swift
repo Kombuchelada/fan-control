@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "FanControl",
+    name: "Fanwise",
     platforms: [.macOS(.v14)],
     products: [
-        .executable(name: "FanControl", targets: ["FanControl"]),
-        .executable(name: "FanControlHelper", targets: ["FanControlHelper"]),
+        .executable(name: "Fanwise", targets: ["Fanwise"]),
+        .executable(name: "FanwiseHelper", targets: ["FanwiseHelper"]),
         .executable(name: "fanctl", targets: ["fanctl"]),
     ],
     dependencies: [
@@ -16,12 +16,12 @@ let package = Package(
         .target(name: "CSMC", linkerSettings: [.linkedFramework("IOKit")]),
         .target(name: "FanKit", dependencies: ["CSMC"]),
         .executableTarget(
-            name: "FanControl",
+            name: "Fanwise",
             dependencies: [
                 "FanKit",
                 .product(name: "Sparkle", package: "Sparkle"),
             ]),
-        .executableTarget(name: "FanControlHelper", dependencies: ["FanKit"]),
+        .executableTarget(name: "FanwiseHelper", dependencies: ["FanKit"]),
         .executableTarget(name: "fanctl", dependencies: ["FanKit"]),
         .testTarget(name: "FanKitTests", dependencies: ["FanKit"]),
     ],

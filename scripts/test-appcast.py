@@ -24,7 +24,7 @@ SPARKLE = "{http://www.andymatuschak.org/xml-namespaces/sparkle}"
 CHANGELOG = """\
 # Changelog
 
-All notable changes to Fan Control are listed here.
+All notable changes to Fanwise are listed here.
 
 ## [Unreleased]
 
@@ -44,9 +44,9 @@ All notable changes to Fan Control are listed here.
 
 - `fanctl watch` logs fan state.
 
-[Unreleased]: https://github.com/Kombuchelada/fan-control/compare/v1.3.0...HEAD
-[1.3.0]: https://github.com/Kombuchelada/fan-control/compare/v1.2.0...v1.3.0
-[1.2.0]: https://github.com/Kombuchelada/fan-control/releases/tag/v1.2.0
+[Unreleased]: https://github.com/Kombuchelada/fanwise/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/Kombuchelada/fanwise/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/Kombuchelada/fanwise/releases/tag/v1.2.0
 """
 
 
@@ -80,10 +80,10 @@ class UpdateAppcastTests(unittest.TestCase):
             f.write(CHANGELOG)
 
     def make_zip(self, version, build, padding=0):
-        """A zip of a stand-in Fan Control.app, as scripts/package.sh would publish it. A build
+        """A zip of a stand-in Fanwise.app, as scripts/package.sh would publish it. A build
         of None leaves CFBundleVersion out."""
         staging = tempfile.mkdtemp(dir=self.repo)
-        contents = os.path.join(staging, "Fan Control.app", "Contents")
+        contents = os.path.join(staging, "Fanwise.app", "Contents")
         os.makedirs(contents)
         info = {"CFBundleShortVersionString": version, "LSMinimumSystemVersion": "14.0"}
         if build is not None:
@@ -92,9 +92,9 @@ class UpdateAppcastTests(unittest.TestCase):
             plistlib.dump(info, f)
         with open(os.path.join(contents, "padding"), "wb") as f:
             f.write(os.urandom(padding))
-        archive = os.path.join(staging, "Fan-Control.zip")
+        archive = os.path.join(staging, "Fanwise.zip")
         subprocess.run(
-            ["ditto", "-c", "-k", "--keepParent", os.path.join(staging, "Fan Control.app"), archive],
+            ["ditto", "-c", "-k", "--keepParent", os.path.join(staging, "Fanwise.app"), archive],
             check=True,
         )
         return archive
@@ -145,7 +145,7 @@ class UpdateAppcastTests(unittest.TestCase):
         enclosure = item.find("enclosure")
         self.assertEqual(
             enclosure.get("url"),
-            "https://github.com/Kombuchelada/fan-control/releases/download/v1.2.0/Fan-Control.zip",
+            "https://github.com/Kombuchelada/fanwise/releases/download/v1.2.0/Fanwise.zip",
         )
         self.assertEqual(enclosure.get("length"), str(os.path.getsize(archive)))
         self.assertEqual(enclosure.get("type"), "application/octet-stream")
@@ -190,7 +190,7 @@ class UpdateAppcastTests(unittest.TestCase):
         self.assertEqual(enclosure.get("length"), str(os.path.getsize(rebuilt)))
         self.assertEqual(
             enclosure.get("url"),
-            "https://github.com/someone/renamed/releases/download/v1.2.0/Fan-Control.zip",
+            "https://github.com/someone/renamed/releases/download/v1.2.0/Fanwise.zip",
         )
         self.assertEqual(ET.tostring(self.items()["1.3.0"]), before)
 

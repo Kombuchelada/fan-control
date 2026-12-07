@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import Sparkle
 
-/// Checks for and installs new versions of Fan Control with Sparkle.
+/// Checks for and installs new versions of Fanwise with Sparkle.
 ///
 /// Only release builds carry the public key that Sparkle verifies updates with
 /// (`scripts/build.sh` writes it into the bundle's Info.plist from `SPARKLE_PUBLIC_KEY`).
@@ -52,7 +52,7 @@ final class Updater {
     }
 }
 
-/// Gentle reminders (sparkle-project.org/documentation/gentle-reminders): Fan Control has no Dock
+/// Gentle reminders (sparkle-project.org/documentation/gentle-reminders): Fanwise has no Dock
 /// icon, so when the user is busy elsewhere Sparkle would open a scheduled update's alert behind
 /// other apps. Instead the update waits in the menu until the user opens it from there; Sparkle
 /// still shows it straight away when it can take focus, such as just after launch.

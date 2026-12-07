@@ -1,20 +1,20 @@
 <img src="assets/icon.png" width="96" height="96" alt="">
 
-# Fan Control
+# Fanwise
 
-[![CI](https://github.com/Kombuchelada/fan-control/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Kombuchelada/fan-control/actions/workflows/ci.yml)
+[![CI](https://github.com/Kombuchelada/fanwise/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Kombuchelada/fanwise/actions/workflows/ci.yml)
 
-A native macOS menu bar app for choosing how your Intel Mac's fans respond to heat. Pick a fan curve from the menu bar, from near-silent to full blast, and see live temperatures and fan speeds at a glance.
+A native macOS menu bar app for choosing how your Intel Mac's fans respond to heat. Pick a fan curve from the menu bar, from near-silent to full blast, and see live temperatures and fan speeds at a glance. Fanwise was formerly Fan Control.
 
-<img src="assets/demo.gif" width="292" alt="Choosing Full Speed from the Fan Control menu. The fan icon in the menu bar fills in, the check mark moves from Automatic to Full Speed, and both fans climb from about 1,800 rpm to over 6,900 rpm.">
+<img src="assets/demo.gif" width="292" alt="Choosing Full Speed from the Fanwise menu. The fan icon in the menu bar fills in, the check mark moves from Automatic to Full Speed, and both fans climb from about 1,800 rpm to over 6,900 rpm.">
 
 <p>
-  <img src="assets/menu.png" width="292" alt="The Fan Control menu, showing temperatures, fan speeds and the five fan curves">
+  <img src="assets/menu.png" width="292" alt="The Fanwise menu, showing temperatures, fan speeds and the five fan curves">
   &nbsp;
   <img src="assets/settings.png" width="380" alt="The Fan Curve tab in Settings, charting each curve against the current temperature">
 </p>
 
-**Website:** [kombuchelada.github.io/fan-control](https://kombuchelada.github.io/fan-control/), with help for Intel Macs that run hot, slow down or get loud.
+**Website:** [kombuchelada.github.io/fanwise](https://kombuchelada.github.io/fanwise/), with help for Intel Macs that run hot, slow down or get loud.
 
 | Curve | Behavior |
 | --- | --- |
@@ -41,24 +41,24 @@ In practice, that means:
 
 It has been tested on a 16-inch MacBook Pro (2019). MacBook Pro and MacBook Air models use the same fan controls and should work the same way. iMac, Mac mini and especially Mac Pro are untested. If the app can't read a temperature on your Mac, it runs the fans at full speed rather than guessing.
 
-Don't run Fan Control at the same time as another app that sets fan speeds, such as Macs Fan Control. The two will fight over the fans.
+Don't run Fanwise at the same time as another app that sets fan speeds, such as Macs Fan Control. The two will fight over the fans.
 
 ## Installing
 
 ### Homebrew
 
 ```sh
-brew install --cask kombuchelada/tap/fan-control
+brew install --cask kombuchelada/tap/fanwise
 ```
 
-Fan Control updates itself (see **Check for updates automatically** under [Using it](#using-it)), so `brew upgrade` leaves it alone unless you add `--greedy`. `brew uninstall --cask fan-control` removes the app; add `--zap` to also remove its helper and settings.
+Fanwise updates itself (see **Check for updates automatically** under [Using it](#using-it)), so `brew upgrade` leaves it alone unless you add `--greedy`. `brew uninstall --cask fanwise` removes the app; add `--zap` to also remove its helper and settings.
 
 ### Download
 
-1. Download **Fan-Control.pkg** from the [latest release](https://github.com/Kombuchelada/fan-control/releases/latest).
-2. Open it and follow the installer. It asks for your administrator password, installs Fan Control in **Applications** and opens the app.
+1. Download **Fanwise.pkg** from the [latest release](https://github.com/Kombuchelada/fanwise/releases/latest).
+2. Open it and follow the installer. It asks for your administrator password, installs Fanwise in **Applications** and opens the app.
 
-Prefer not to use an installer? Download **Fan-Control.zip** instead, drag **Fan Control** into **Applications** and open it.
+Prefer not to use an installer? Download **Fanwise.zip** instead, drag **Fanwise** into **Applications** and open it.
 
 Releases, including the installer, are signed with a Developer ID and notarized by Apple.
 
@@ -75,14 +75,14 @@ You need the Xcode Command Line Tools; the full Xcode app isn't required. Apps y
 2. Clone the repository, then build and install the app:
 
    ```sh
-   git clone https://github.com/Kombuchelada/fan-control.git
-   cd fan-control
+   git clone https://github.com/Kombuchelada/fanwise.git
+   cd fanwise
    scripts/build.sh --install
    ```
 
-   This builds `Fan Control.app`, copies it to `/Applications` and opens it. A fan icon appears in the menu bar.
+   This builds `Fanwise.app`, copies it to `/Applications` and opens it. A fan icon appears in the menu bar.
 
-To build without installing, run `scripts/build.sh`. The app is written to `build/Fan Control.app`.
+To build without installing, run `scripts/build.sh`. The app is written to `build/Fanwise.app`.
 
 Choose your first fan curve from the copy in `/Applications`, not from `build/`: the app registers the helper inside the copy you're running.
 
@@ -90,18 +90,20 @@ Builds from source are ad-hoc signed, so they have no team ID. The helper accept
 
 ### Allowing the helper
 
-Fan Control sets fan speeds through a small helper that runs from inside the app (see [How it works](#how-it-works)). The first time you choose a fan curve, macOS asks you to allow it, however you installed the app:
+Fanwise sets fan speeds through a small helper that runs from inside the app (see [How it works](#how-it-works)). The first time you choose a fan curve, macOS asks you to allow it, however you installed the app:
 
-1. Click **Open System Settings** in the alert Fan Control shows. (Later, **Settings… → General → Open Login Items…** does the same.)
-2. Under **Allow in the Background**, turn on **Fan Control**. This is in **General → Login Items & Extensions** (**General → Login Items** on macOS 14), and needs an administrator's approval.
+1. Click **Open System Settings** in the alert Fanwise shows. (Later, **Settings… → General → Open Login Items…** does the same.)
+2. Under **Allow in the Background**, turn on **Fanwise**. This is in **General → Login Items & Extensions** (**General → Login Items** on macOS 14), and needs an administrator's approval.
 
-The curve you chose starts as soon as you allow it, and from then on macOS starts the helper at every startup. It hasn't been confirmed yet whether it stays allowed when you update or reinstall the app. If a curve doesn't start after an update, check that Fan Control is still turned on there.
+The curve you chose starts as soon as you allow it, and from then on macOS starts the helper at every startup. It hasn't been confirmed yet whether it stays allowed when you update or reinstall the app. If a curve doesn't start after an update, check that Fanwise is still turned on there.
 
-**Updating from Fan Control 1.1.1 or earlier,** which installed the helper in `/Library` instead: the old helper has to go before the new one can run. The installer package removes it for you. Otherwise Fan Control asks for your administrator password to remove it, the first time it opens with a curve saved or when you next choose a curve. Either way, macOS controls the fans from the moment the old helper is removed until you allow the new one as above.
+**Updating from 1.1.1 or earlier,** which installed the helper in `/Library` instead: the old helper has to go before the new one can run. The installer package removes it for you. Otherwise Fanwise asks for your administrator password to remove it, the first time it opens with a curve saved or when you next choose a curve. Either way, macOS controls the fans from the moment the old helper is removed until you allow the new one as above.
+
+**Moving over from Fan Control,** as Fanwise used to be called: the first time Fanwise opens, it brings over your fan curve and menu bar setting. The old app and its helper have to go first, so that two helpers never drive the fans at once. The installer package removes them for you. Otherwise Fanwise asks to quit the old app and move it to the Trash, which may ask for an administrator's password; until it's gone and its helper has stopped a few seconds later, macOS controls the fans. Once it's gone, Fanwise adds itself to your login items and restores your curve; allow Fanwise's helper as above.
 
 ## Using it
 
-**Choose a fan curve.** Click the fan icon in the menu bar and pick a curve. The first time you choose anything other than Automatic, macOS asks you to allow Fan Control's helper (see [Allowing the helper](#allowing-the-helper)). After that, switching curves is instant.
+**Choose a fan curve.** Click the fan icon in the menu bar and pick a curve. The first time you choose anything other than Automatic, macOS asks you to allow Fanwise's helper (see [Allowing the helper](#allowing-the-helper)). After that, switching curves is instant.
 
 While a curve is active, the menu bar icon is filled in. Choose **Automatic** to hand the fans back to macOS.
 
@@ -113,13 +115,13 @@ While a curve is active, the menu bar icon is filled in. Choose **Automatic** to
 - **Sensors:** live readings, including each fan's minimum and maximum speed.
 - **General:**
   - **Show temperature in menu bar** puts the current temperature next to the fan icon.
-  - **Open at login** starts Fan Control when you log in. Your last curve is restored automatically.
+  - **Open at login** starts Fanwise when you log in. Your last curve is restored automatically.
   - **Check for updates automatically** looks for a new version once a day. **Check for Updates…** in the menu looks right away. When a daily check finds a new version while you're busy in another app, the menu item reads **Update Available…** instead of an alert opening behind your windows. Builds from source have neither.
   - **Uninstall…** removes the helper.
 
-**Quitting** Fan Control returns the fans to automatic control, unless another user's Fan Control is still running a curve.
+**Quitting** Fanwise returns the fans to automatic control, unless another user's Fanwise is still running a curve.
 
-**Several users on one Mac.** Each user can run Fan Control with their own curve. The fans follow the choice of the user at the screen; with nobody at the screen, they follow the most recent choice. When one user quits Fan Control or logs out, the fans switch to whatever the remaining users chose, and go back to automatic control once nobody wants a curve.
+**Several users on one Mac.** Each user can run Fanwise with their own curve. The fans follow the choice of the user at the screen; with nobody at the screen, they follow the most recent choice. When one user quits Fanwise or logs out, the fans switch to whatever the remaining users chose, and go back to automatic control once nobody wants a curve.
 
 ## Safety
 
@@ -131,15 +133,15 @@ While a curve is active, the menu bar icon is filled in. Choose **Automatic** to
 
 ## Uninstalling
 
-If you installed with Homebrew, run `brew uninstall --zap --cask fan-control`. Otherwise:
+If you installed with Homebrew, run `brew uninstall --zap --cask fanwise`. Otherwise:
 
 1. Open **Settings… → General** and click **Uninstall…** next to **Fan control helper**.
-2. Quit Fan Control and delete it from `/Applications`.
-3. If you used the installer, you can also remove its receipt: `sudo pkgutil --forget app.fancontrol.FanControl.pkg`.
+2. Quit Fanwise and delete it from `/Applications`.
+3. If you used the installer, you can also remove its receipt: `sudo pkgutil --forget io.github.kombuchelada.fanwise.pkg`.
 
-If you delete the app without uninstalling the helper first, the running helper notices within a few seconds that its program is gone, hands the fans back to macOS and stops. It hasn't been confirmed yet whether macOS then drops Fan Control from **Allow in the Background** by itself; if it's still listed there, turn it off.
+If you delete the app without uninstalling the helper first, the running helper notices within a few seconds that its program is gone, hands the fans back to macOS and stops. It hasn't been confirmed yet whether macOS then drops Fanwise from **Allow in the Background** by itself; if it's still listed there, turn it off.
 
-If you installed Fan Control 1.1.1 or earlier and have already deleted the app, remove its helper from Terminal:
+If you installed 1.1.1 or earlier and have already deleted the app, remove its helper from Terminal:
 
 ```sh
 sudo launchctl bootout system/app.fancontrol.helper
@@ -150,20 +152,20 @@ sudo rm /Library/PrivilegedHelperTools/app.fancontrol.helper /Library/LaunchDaem
 
 Fan speeds and temperatures live in the Mac's System Management Controller (SMC). Anyone can read them, but only root can change them, so the project has four parts:
 
-- **`FanControl`**: the menu bar app (AppKit `NSStatusItem` and `NSMenu`; SwiftUI and Swift Charts for Settings). It reads sensors directly from the SMC.
-- **`FanControlHelper`**: a small root LaunchDaemon (`app.fancontrol.helper`). It runs the control loop once a second, and it accepts XPC connections only from the Fan Control app: one signed by the same Developer ID team as the helper, or, for builds from source, one signed as `app.fancontrol.FanControl`. It runs from inside the app bundle: the app registers it with `SMAppService`, and you allow it once in System Settings.
+- **`Fanwise`**: the menu bar app (AppKit `NSStatusItem` and `NSMenu`; SwiftUI and Swift Charts for Settings). It reads sensors directly from the SMC.
+- **`FanwiseHelper`**: a small root LaunchDaemon (`io.github.kombuchelada.fanwise.helper`). It runs the control loop once a second, and it accepts XPC connections only from the Fanwise app: one signed by the same Developer ID team as the helper, or, for builds from source, one signed as `io.github.kombuchelada.fanwise`. It runs from inside the app bundle: the app registers it with `SMAppService`, and you allow it once in System Settings.
 - **`FanKit`**: shared code: SMC access, sensors, the curve definitions and the curve controller.
 - **`fanctl`**: a diagnostic command line tool: `fanctl status`, `fanctl keys [prefix]`, `fanctl watch [seconds]` (a timestamped log of temperatures and each fan's mode, target and speed, kept across sleep), `sudo fanctl set <fan> <rpm>`, `sudo fanctl auto` and `sudo fanctl top-speed`.
 
 ```mermaid
 flowchart LR
     subgraph user ["Runs as you"]
-        app(["FanControl<br/>menu bar app"])
+        app(["Fanwise<br/>menu bar app"])
         cli[/"fanctl<br/>command line tool"/]
     end
     subgraph root ["Runs as root"]
         launchd{{"launchd"}}
-        helper[["FanControlHelper<br/>control loop, once a second"]]
+        helper[["FanwiseHelper<br/>control loop, once a second"]]
     end
     smc[("SMC<br/>via IOKit")]
     fankit>"FanKit: shared code,<br/>linked into all three programs"]
@@ -189,7 +191,7 @@ The curves are defined in [`Sources/FanKit/FanProfile.swift`](Sources/FanKit/Fan
 
 The maximum the SMC lists for a fan is only where macOS stops. The SMC accepts higher targets, and the fan follows them until its motor is at full drive. On a 16-inch MacBook Pro (2019), the listed maximums are 5,297 and 4,905 rpm, and the fans top out near 7,800 and 7,900 rpm.
 
-Fan Control goes past the listed maximum only on models where the top speed has been measured, listed in [`Sources/FanKit/TopSpeeds.swift`](Sources/FanKit/TopSpeeds.swift). So far that is the 16-inch MacBook Pro (2019), at 7,600 and 7,040 rpm: a little under where the left fan stops gaining, and the same 8% apart that macOS keeps the two fans. On every other Mac, the listed maximum is the top speed.
+Fanwise goes past the listed maximum only on models where the top speed has been measured, listed in [`Sources/FanKit/TopSpeeds.swift`](Sources/FanKit/TopSpeeds.swift). So far that is the 16-inch MacBook Pro (2019), at 7,600 and 7,040 rpm: a little under where the left fan stops gaining, and the same 8% apart that macOS keeps the two fans. On every other Mac, the listed maximum is the top speed.
 
 The first 60% of a curve's speed scale covers a fan's minimum to its listed maximum, and the rest covers the listed maximum to its top speed. Quiet stays within the speeds macOS uses until 93 °C, Balanced until 89 °C and Performance until 75 °C.
 
@@ -199,12 +201,12 @@ To measure another model, choose **Automatic**, then run `sudo .build/debug/fanc
 
 ## How this was built
 
-I built Fan Control by directing AI agents, not by writing the code by hand. Claude Code, run inside [T3 Code](https://github.com/pingdotgg/t3code), wrote the code, tests and scripts. My part is deciding what the app should do, finding where it falls short, and deciding what ships.
+I built Fanwise by directing AI agents, not by writing the code by hand. Claude Code, run inside [T3 Code](https://github.com/pingdotgg/t3code), wrote the code, tests and scripts. My part is deciding what the app should do, finding where it falls short, and deciding what ships.
 
 - **Trade-offs.** Each PR states what a change costs, and I decide whether to accept it. For example, the 16-inch MacBook Pro's fans run past macOS's listed maximum but stop at 7,600 rpm, short of the measured 7,797, so both fans can hold their targets.
 - **Bugs found in use.** Most bugs fixed so far showed up on my 2019 16-inch MacBook Pro, such as fans roaring on every dark wake overnight and fans stuck at minimum after Siri opened.
 - **Evidence from the hardware.** Fixes are checked on that Mac with `pmset` logs, `fanctl watch` captures across sleep, `fanctl top-speed` sweeps, and scripts that must fail against the old helper before they pass against the new one.
-- **The process.** Each change starts as a GitHub issue with acceptance criteria and agreed testing decisions ([#8](https://github.com/Kombuchelada/fan-control/issues/8)–[#12](https://github.com/Kombuchelada/fan-control/issues/12)). An orchestrator agent splits it into tickets for implementer agents, which work test-first in their own git worktrees. Separate agents review the code and audit the tests: each test must protect a real contract and fail without the fix, and the commit message records why under "Test gate". The result is a PR that I review and merge.
+- **The process.** Each change starts as a GitHub issue with acceptance criteria and agreed testing decisions ([#8](https://github.com/Kombuchelada/fanwise/issues/8)–[#12](https://github.com/Kombuchelada/fanwise/issues/12)). An orchestrator agent splits it into tickets for implementer agents, which work test-first in their own git worktrees. Separate agents review the code and audit the tests: each test must protect a real contract and fail without the fix, and the commit message records why under "Test gate". The result is a PR that I review and merge.
 
 More in [How this was built](docs/how-this-was-built.md), and the engineering stories behind the fixes:
 
@@ -217,8 +219,8 @@ More in [How this was built](docs/how-this-was-built.md), and the engineering st
 ## Development
 
 ```sh
-scripts/build.sh                # build build/Fan Control.app (ad-hoc signed)
-scripts/package.sh              # build and zip it as build/Fan-Control.zip
+scripts/build.sh                # build build/Fanwise.app (ad-hoc signed)
+scripts/package.sh              # build and zip it as build/Fanwise.zip
 scripts/test.sh                 # unit tests for the curves, fan speeds, the controller and multi-user arbitration,
                                 # then the appcast script's checks (scripts/test-appcast.py)
 scripts/format.sh               # format the Swift sources (swift-format, configured in .swift-format)
@@ -229,8 +231,8 @@ swift scripts/make-icon.swift   # regenerate Resources/AppIcon.icns
 ```
 
 - CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the format check, builds every product, runs the tests and assembles the app on every pull request and push to `main`.
-- The helper's launchd plist is `Resources/LaunchDaemons/app.fancontrol.helper.plist`; `scripts/build.sh` puts it in the app's `Contents/Library/LaunchDaemons`, where `SMAppService` looks for it. There is no helper version to bump. When Sparkle installs an update, it replaces the app in place and opens the new one. The running helper exits within a few seconds of its file being replaced, launchd starts the new one on the app's next request, and the app sends its curve again. The registration and its approval carry over: on macOS 26, both installing the 1.2 package over an earlier build and a Sparkle update from 1.2 to a test 1.2.1 brought the curve back within seconds, with no prompt. The app doesn't unregister and register again after an update, though `SMAppService.h` suggests it, since that is the step that could ask for approval again.
-- Debug builds can save their own menu and Settings window as PNGs, which is handy for checking layout without screen-recording permission. Run the debug binary from inside an app bundle with `FANCONTROL_SNAPSHOT=/some/dir`.
+- The helper's launchd plist is `Resources/LaunchDaemons/io.github.kombuchelada.fanwise.helper.plist`; `scripts/build.sh` puts it in the app's `Contents/Library/LaunchDaemons`, where `SMAppService` looks for it. There is no helper version to bump. When Sparkle installs an update, it replaces the app in place and opens the new one. The running helper exits within a few seconds of its file being replaced, launchd starts the new one on the app's next request, and the app sends its curve again. The registration and its approval carry over: on macOS 26, both installing the 1.2 package over an earlier build and a Sparkle update from 1.2 to a test 1.2.1 brought the curve back within seconds, with no prompt. The app doesn't unregister and register again after an update, though `SMAppService.h` suggests it, since that is the step that could ask for approval again.
+- Debug builds can save their own menu and Settings window as PNGs, which is handy for checking layout without screen-recording permission. Run the debug binary from inside an app bundle with `FANWISE_SNAPSHOT=/some/dir`.
 
 ### Signed, notarized releases
 
@@ -252,12 +254,12 @@ To release version 1.3:
    NOTARY_PROFILE=<profile> scripts/package.sh
    ```
 
-   This puts the Sparkle public key from your keychain in the app (or `SPARKLE_PUBLIC_KEY`, if set), signs the app and helper with the hardened runtime, submits the zip to Apple, staples the notarization ticket to the app, and re-zips it. It then wraps the app in `build/Fan-Control.pkg` with `scripts/make-pkg.sh`, which is signed with the Developer ID Installer certificate, notarized and stapled. Without a Sparkle key it stops before building: a release that can't update itself would strand everyone who installs it.
+   This puts the Sparkle public key from your keychain in the app (or `SPARKLE_PUBLIC_KEY`, if set), signs the app and helper with the hardened runtime, submits the zip to Apple, staples the notarization ticket to the app, and re-zips it. It then wraps the app in `build/Fanwise.pkg` with `scripts/make-pkg.sh`, which is signed with the Developer ID Installer certificate, notarized and stapled. Without a Sparkle key it stops before building: a release that can't update itself would strand everyone who installs it.
 
 3. Publish a GitHub release tagged `v1.3` with both files attached:
 
    ```sh
-   gh release create v1.3 build/Fan-Control.zip build/Fan-Control.pkg --title "Fan Control 1.3"
+   gh release create v1.3 build/Fanwise.zip build/Fanwise.pkg --title "Fanwise 1.3"
    ```
 
 4. Add the release to the appcast, the feed installed copies check for updates:
@@ -278,7 +280,7 @@ To release version 1.3:
 
    It also adds `auto_updates true` to the cask if it isn't there yet, so `brew upgrade` leaves updating to the app. For the first release that updates itself, add `--no-auto-updates`: `brew upgrade` skips casks marked `auto_updates`, so people who installed an earlier version with Homebrew, which can't update itself, would never get it. From the next release on, leave the flag off.
 
-The installer copies the app into `/Applications` (never into another copy elsewhere), then its `postinstall` script (`Resources/pkg/postinstall`) removes a helper installed by Fan Control 1.1.1 or earlier and opens the app for the user at the screen. It refuses to install on Apple silicon or before macOS 14.
+The installer copies the app into `/Applications` (never into another copy elsewhere), then its `postinstall` script (`Resources/pkg/postinstall`) quits and deletes the app under its old name and stops its helper, removes a helper installed by 1.1.1 or earlier, forgets the old package's receipt, and opens the app for the user at the screen. It refuses to install on Apple silicon or before macOS 14.
 
 The repository and the appcast's address are set in `scripts/release.env` (`REPO`, `SPARKLE_FEED_URL`), which the build and release scripts read. Change them there if the project moves, or override either with an environment variable of the same name.
 
@@ -286,7 +288,7 @@ When the helper is Developer ID signed, it only accepts connections from apps si
 
 ### Updates
 
-Fan Control updates itself with [Sparkle](https://sparkle-project.org). Updates are signed with an EdDSA key: every copy of the app carries the public key and only installs updates signed with the private key, which stays in your login keychain.
+Fanwise updates itself with [Sparkle](https://sparkle-project.org). Updates are signed with an EdDSA key: every copy of the app carries the public key and only installs updates signed with the private key, which stays in your login keychain.
 
 **Create the key once**, on the Mac you release from:
 
@@ -313,16 +315,16 @@ Keep the file somewhere safe and private, such as a password manager, and delete
    export SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)"
    export INSTALLER_IDENTITY="Developer ID Installer: Your Name (TEAMID)"
    scripts/package.sh
-   open build/Fan-Control.pkg
+   open build/Fanwise.pkg
    ```
 
 2. Raise `CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist`, build again in the same shell, and list the new zip in a test appcast:
 
    ```sh
    scripts/package.sh
-   mkdir -p ~/appcast-test && cp build/Fan-Control.zip ~/appcast-test/
-   scripts/update-appcast.sh 1.3 --archive ~/appcast-test/Fan-Control.zip \
-       --url http://127.0.0.1:8000/Fan-Control.zip --appcast ~/appcast-test/appcast.xml
+   mkdir -p ~/appcast-test && cp build/Fanwise.zip ~/appcast-test/
+   scripts/update-appcast.sh 1.3 --archive ~/appcast-test/Fanwise.zip \
+       --url http://127.0.0.1:8000/Fanwise.zip --appcast ~/appcast-test/appcast.xml
    ```
 
 3. Serve the folder: `python3 -m http.server 8000 --bind 127.0.0.1 --directory ~/appcast-test`.

@@ -3,15 +3,15 @@
 <plist version="1.0">
 <dict>
 	<key>Label</key>
-	<string>app.fancontrol.helper</string>
+	<string>io.github.kombuchelada.fanwise.helper</string>
 	<!-- The app registers this plist (Contents/Library/LaunchDaemons) with SMAppService. The
 	     helper runs from inside the app bundle, so it is updated with the app, and macOS lists
-	     it under Fan Control in System Settings › General › Login Items. -->
+	     it under Fanwise in System Settings › General › Login Items. -->
 	<key>BundleProgram</key>
-	<string>Contents/Library/LaunchServices/app.fancontrol.helper</string>
+	<string>Contents/Library/LaunchServices/io.github.kombuchelada.fanwise.helper</string>
 	<key>MachServices</key>
 	<dict>
-		<key>app.fancontrol.helper</key>
+		<key>io.github.kombuchelada.fanwise.helper</key>
 		<true/>
 	</dict>
 	<!-- Runs at boot so fans are always handed back to macOS after a crash or restart. -->

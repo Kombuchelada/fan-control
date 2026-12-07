@@ -1,27 +1,44 @@
 #!/bin/sh
-# Runs as root after Installer has copied Fan Control into /Applications.
+# Runs as root after Installer has copied Fanwise into /Applications.
 set -u
 
-APP="${3%/}/Applications/Fan Control.app"
-LABEL="app.fancontrol.helper"
-LEGACY_HELPER="/Library/PrivilegedHelperTools/$LABEL"
-LEGACY_PLIST="/Library/LaunchDaemons/$LABEL.plist"
+APP="${3%/}/Applications/Fanwise.app"
+# The app under its old name, before it became Fanwise, and its helper. 1.2 registers the helper
+# from inside the app; 1.1.1 and earlier installed it in /Library.
+LEGACY_APP="${3%/}/Applications/Fan Control.app"
+LEGACY_APP_ID="app.fancontrol.FanControl"
+LEGACY_EXECUTABLE="FanControl"
+LEGACY_LABEL="app.fancontrol.helper"
+LEGACY_HELPER="/Library/PrivilegedHelperTools/$LEGACY_LABEL"
+LEGACY_PLIST="/Library/LaunchDaemons/$LEGACY_LABEL.plist"
 
-# Fan Control 1.1.1 and earlier installed the helper outside the app. The app now registers the
-# copy inside its bundle, which answers to the same name, so remove the old one while Installer
-# has admin rights. Stopping it returns the fans to automatic control until the new helper is
-# allowed in System Settings › General › Login Items; when the app opens, it registers the new
-# helper for a saved curve and asks for that.
-if [ -e "$LEGACY_HELPER" ] || [ -e "$LEGACY_PLIST" ]; then
-    /bin/launchctl bootout system/"$LABEL" 2>/dev/null || true
-    /bin/rm -f "$LEGACY_HELPER" "$LEGACY_PLIST"
-fi
-
-# Start the new version for the user at the screen (quitting the old one first).
 user="$(/usr/bin/stat -f %Su /dev/console)"
 if [ -n "$user" ] && [ "$user" != "root" ] && [ "$user" != "loginwindow" ]; then
     uid="$(/usr/bin/id -u "$user")"
-    /usr/bin/pkill -x -u "$uid" FanControl 2>/dev/null && /bin/sleep 1
+else
+    uid=""
+fi
+
+# Two helpers must never drive the fans at once, so the old app and its helper go while Installer
+# has admin rights. Quitting the old app first, for every logged-in user, keeps it from asking
+# launchd to start its helper again. Stopping the helper returns the fans to automatic control
+# until Fanwise's helper is allowed in System Settings › General › Login Items; when Fanwise opens,
+# it registers its helper for a saved curve and asks for that.
+/usr/bin/pkill -x "$LEGACY_EXECUTABLE" 2>/dev/null && /bin/sleep 1
+/bin/launchctl bootout system/"$LEGACY_LABEL" 2>/dev/null || true
+
+# Only the old app itself: something else may have the same name.
+if [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$LEGACY_APP/Contents/Info.plist" 2>/dev/null)" = "$LEGACY_APP_ID" ]; then
+    /bin/rm -rf "$LEGACY_APP"
+fi
+if [ -e "$LEGACY_HELPER" ] || [ -e "$LEGACY_PLIST" ]; then
+    /bin/rm -f "$LEGACY_HELPER" "$LEGACY_PLIST"
+fi
+/usr/sbin/pkgutil --volume "${3:-/}" --forget "$LEGACY_APP_ID.pkg" >/dev/null 2>&1 || true
+
+# Start the new version for the user at the screen (quitting the old one first).
+if [ -n "$uid" ]; then
+    /usr/bin/pkill -x -u "$uid" Fanwise 2>/dev/null && /bin/sleep 1
     /bin/launchctl asuser "$uid" /usr/bin/sudo -u "$user" /usr/bin/open "$APP" || true
 fi
 exit 0

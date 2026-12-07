@@ -82,7 +82,7 @@ private final class SettingsPaneController: NSHostingController<AnyView> {
 
     private static func maximumHeight(for window: NSWindow?) -> CGFloat {
         #if DEBUG
-        if let limit = ProcessInfo.processInfo.environment["FANCONTROL_MAX_PANE_HEIGHT"].flatMap(Double.init) { return limit }
+        if let limit = ProcessInfo.processInfo.environment["FANWISE_MAX_PANE_HEIGHT"].flatMap(Double.init) { return limit }
         #endif
         guard let screen = window?.screen ?? NSScreen.main else { return 600 }
         // Leave room for the title bar, the tab toolbar and a little breathing space.

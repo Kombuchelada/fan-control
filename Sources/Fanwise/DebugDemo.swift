@@ -2,7 +2,7 @@
 import AppKit
 import FanKit
 
-/// Development aid: with FANCONTROL_DEMO=<dir> set, records the menu switching fan curves
+/// Development aid: with FANWISE_DEMO=<dir> set, records the menu switching fan curves
 /// as numbered PNGs (the status item on a menu bar strip, the menu below it), then quits.
 /// scripts/make-gif.swift turns them into a GIF.
 ///
@@ -11,15 +11,15 @@ import FanKit
 /// helper, so the app must be signed like the installed one. It puts back the saved curve
 /// as it quits; another running copy of the app then has the fans again.
 ///
-///   FANCONTROL_DEMO_STEPS     curve:seconds the menu stays open,… (default automatic:3,maximum:9)
-///   FANCONTROL_DEMO_SETTLE    seconds on the first curve before the menu opens (default 20)
-///   FANCONTROL_DEMO_INTERVAL  seconds between frames (default 0.25)
+///   FANWISE_DEMO_STEPS     curve:seconds the menu stays open,… (default automatic:3,maximum:9)
+///   FANWISE_DEMO_SETTLE    seconds on the first curve before the menu opens (default 20)
+///   FANWISE_DEMO_INTERVAL  seconds between frames (default 0.25)
 @MainActor
 enum DebugDemo {
     static func runIfRequested(menu: NSMenu, button: NSStatusBarButton?, select: @escaping (FanProfile) -> Void) -> Bool {
         let env = ProcessInfo.processInfo.environment
-        guard let dir = env["FANCONTROL_DEMO"], let button else { return false }
-        let steps: [(FanProfile, Double)] = (env["FANCONTROL_DEMO_STEPS"] ?? "automatic:3,maximum:9")
+        guard let dir = env["FANWISE_DEMO"], let button else { return false }
+        let steps: [(FanProfile, Double)] = (env["FANWISE_DEMO_STEPS"] ?? "automatic:3,maximum:9")
             .split(separator: ",").compactMap { step in
                 let parts = step.split(separator: ":")
                 guard parts.count == 2, let profile = FanProfile(rawValue: String(parts[0])),
@@ -27,8 +27,8 @@ enum DebugDemo {
                 else { return nil }
                 return (profile, seconds)
             }
-        let settle = env["FANCONTROL_DEMO_SETTLE"].flatMap(Double.init) ?? 20
-        let interval = env["FANCONTROL_DEMO_INTERVAL"].flatMap(Double.init) ?? 0.25
+        let settle = env["FANWISE_DEMO_SETTLE"].flatMap(Double.init) ?? 20
+        let interval = env["FANWISE_DEMO_INTERVAL"].flatMap(Double.init) ?? 0.25
         guard let first = steps.first else { return false }
         let savedProfile = UserDefaults.standard.string(forKey: "FanProfile")
         let recorder = DemoRecorder(dir: dir, menu: menu, button: button)

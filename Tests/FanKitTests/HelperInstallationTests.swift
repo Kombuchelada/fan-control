@@ -9,8 +9,8 @@ import Testing
         (.requiresApproval, false, .awaitApproval),
         (.enabled, false, .ready),
         (.notFound, false, .reinstallApp),
-        // A helper installed by 1.1.1 or earlier answers to the same Mach service name,
-        // so it goes before the new one is registered, approved or used.
+        // A helper installed by 1.1.1 or earlier drives the fans as well as the new one would,
+        // and two must never run at once, so it goes before the new one is registered, approved or used.
         (.notRegistered, true, .removeLegacy),
         (.requiresApproval, true, .removeLegacy),
         (.enabled, true, .removeLegacy),

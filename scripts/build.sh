@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds "build/Fan Control.app".
+# Builds "build/Fanwise.app".
 #   scripts/build.sh            build the app
 #   scripts/build.sh --install  also copy it to /Applications and launch it
 #
@@ -14,23 +14,23 @@ set -eu
 cd "$(dirname "$0")/.."
 . scripts/release.env
 
-APP="build/Fan Control.app"
-HELPER_ID="app.fancontrol.helper"
-APP_ID="app.fancontrol.FanControl"
+APP="build/Fanwise.app"
+HELPER_ID="io.github.kombuchelada.fanwise.helper"
+APP_ID="io.github.kombuchelada.fanwise"
 
-swift build -c release --product FanControl
-swift build -c release --product FanControlHelper
+swift build -c release --product Fanwise
+swift build -c release --product FanwiseHelper
 BIN="$(swift build -c release --show-bin-path)"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks" \
     "$APP/Contents/Library/LaunchServices" "$APP/Contents/Library/LaunchDaemons"
-cp "$BIN/FanControl" "$APP/Contents/MacOS/FanControl"
+cp "$BIN/Fanwise" "$APP/Contents/MacOS/Fanwise"
 # SwiftPM leaves Sparkle next to the executable and links the app to look for it there.
 # ditto keeps the framework's symlinks.
 ditto "$BIN/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
-install_name_tool -add_rpath @executable_path/../Frameworks "$APP/Contents/MacOS/FanControl"
-cp "$BIN/FanControlHelper" "$APP/Contents/Library/LaunchServices/$HELPER_ID"
+install_name_tool -add_rpath @executable_path/../Frameworks "$APP/Contents/MacOS/Fanwise"
+cp "$BIN/FanwiseHelper" "$APP/Contents/Library/LaunchServices/$HELPER_ID"
 # The app registers the helper with SMAppService.daemon(plistName:), which looks here.
 cp "Resources/LaunchDaemons/$HELPER_ID.plist" "$APP/Contents/Library/LaunchDaemons/"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
@@ -68,9 +68,9 @@ codesign --verify --strict --deep "$APP"
 echo "Built $APP (signed with ${SIGN_IDENTITY:-ad-hoc signature})"
 
 if [ "${1:-}" = "--install" ]; then
-    osascript -e 'tell application id "app.fancontrol.FanControl" to quit' 2>/dev/null || true
-    rm -rf "/Applications/Fan Control.app"
+    osascript -e 'tell application id "io.github.kombuchelada.fanwise" to quit' 2>/dev/null || true
+    rm -rf "/Applications/Fanwise.app"
     cp -R "$APP" /Applications/
-    open "/Applications/Fan Control.app"
+    open "/Applications/Fanwise.app"
     echo "Installed to /Applications"
 fi

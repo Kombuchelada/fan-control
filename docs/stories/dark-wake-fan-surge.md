@@ -1,6 +1,6 @@
 # Fans surging on every dark wake
 
-Fixed in [#7](https://github.com/Kombuchelada/fan-control/pull/7), released in 1.1.1.
+Fixed in [#7](https://github.com/Kombuchelada/fanwise/pull/7), released in 1.1.1.
 
 ## Symptom
 
@@ -10,7 +10,7 @@ Overnight, with the lid open and the screen locked, the fans kept roaring to ful
 
 The power log (`pmset -g log`) showed the Mac was not awake all night. It was asleep and dark-waking every few minutes, from 19:20 to 20:58 ET on 5 December.
 
-To see what happens to the fans across a wake, the first commit of the fix added `fanctl watch` ([4cd122a](https://github.com/Kombuchelada/fan-control/commit/4cd122a)). Every half second it prints the raw temperatures and each fan's mode, target, speed, minimum and status, and it marks gaps such as sleep.
+To see what happens to the fans across a wake, the first commit of the fix added `fanctl watch` ([4cd122a](https://github.com/Kombuchelada/fanwise/commit/4cd122a)). Every half second it prints the raw temperatures and each fan's mode, target, speed, minimum and status, and it marks gaps such as sleep.
 
 ## Evidence
 
@@ -30,7 +30,7 @@ FanKit ignores sensor values outside 5–125 °C, so −127 °C counts as no rea
 
 ## Fix
 
-The fail-safe stays, but a short gap no longer triggers it ([31d118b](https://github.com/Kombuchelada/fan-control/commit/31d118b)):
+The fail-safe stays, but a short gap no longer triggers it ([31d118b](https://github.com/Kombuchelada/fanwise/commit/31d118b)):
 
 - `CurveController.update` takes an optional temperature. With no temperature, it holds its last speed for up to 10 seconds, then fails safe to full speed as before.
 - If there has never been a reading, it fails safe at once. A Mac with no readable sensor still runs its fans at full speed.

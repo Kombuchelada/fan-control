@@ -1,7 +1,7 @@
 import FanKit
 import Foundation
 
-/// Object exported to one client connection: one Fan Control app, run by `user`.
+/// Object exported to one client connection: one Fanwise app, run by `user`.
 final class ClientSession: NSObject, FanHelperProtocol, Sendable {
     let service: FanService
     let id: Int
@@ -118,7 +118,7 @@ let consoleWatcher = ConsoleUser.watch(on: service.queue) { @Sendable in
 
 let delegate = ListenerDelegate(service: service)
 let listener = NSXPCListener(machServiceName: HelperConstants.helperLabel)
-// Only accept connections from the Fan Control app.
+// Only accept connections from the Fanwise app.
 let requirement = ClientRequirement.current
 listener.setConnectionCodeSigningRequirement(requirement)
 listener.delegate = delegate

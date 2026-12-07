@@ -1,6 +1,6 @@
 # Siri quieting the fans, and the helper never restoring them
 
-Fixed in [#5](https://github.com/Kombuchelada/fan-control/pull/5), released in 1.1.
+Fixed in [#5](https://github.com/Kombuchelada/fanwise/pull/5), released in 1.1.
 
 ## Symptom
 
@@ -29,9 +29,9 @@ That `assistantd` is the writer is inferred, not observed. The kernel logs its t
 
 ## Fix, in two steps
 
-The first commit ([69b7c5a](https://github.com/Kombuchelada/fan-control/commit/69b7c5a)) read each fan's target back every tick and rewrote it at once when it didn't match. That fixed the stuck fans but took away Siri's quiet.
+The first commit ([69b7c5a](https://github.com/Kombuchelada/fanwise/commit/69b7c5a)) read each fan's target back every tick and rewrote it at once when it didn't match. That fixed the stuck fans but took away Siri's quiet.
 
-The second commit ([f3b6356](https://github.com/Kombuchelada/fan-control/commit/f3b6356)) matches what macOS does under automatic control. When something else retargets a forced fan, the helper leaves the fans alone for four ticks, then writes the curve's speeds again. It doesn't wait at 90 °C or above. A newly chosen curve ends the pause.
+The second commit ([f3b6356](https://github.com/Kombuchelada/fanwise/commit/f3b6356)) matches what macOS does under automatic control. When something else retargets a forced fan, the helper leaves the fans alone for four ticks, then writes the curve's speeds again. It doesn't wait at 90 °C or above. A newly chosen curve ends the pause.
 
 ```text
 After the fix (Full Speed)

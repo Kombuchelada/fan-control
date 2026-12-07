@@ -16,14 +16,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.startRefreshing(fast: false)
         #if DEBUG
         // Snapshot runs must not take the fans away from a running copy of the app.
-        if ProcessInfo.processInfo.environment["FANCONTROL_SNAPSHOT"] != nil {
+        if ProcessInfo.processInfo.environment["FANWISE_SNAPSHOT"] != nil {
             statusMenu.runDebugSnapshotIfRequested()
             return
         }
         // A demo recording drives the fans itself, so it skips restoring the saved curve.
         if statusMenu.runDebugDemoIfRequested() { return }
         #endif
-        Task { await model.restoreSavedProfile() }
+        Task { await model.finishLaunching() }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

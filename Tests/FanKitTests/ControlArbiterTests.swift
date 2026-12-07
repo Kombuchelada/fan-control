@@ -3,7 +3,7 @@ import Testing
 
 @testable import FanKit
 
-/// Several Fan Control apps (one per logged-in user) share the root helper.
+/// Several Fanwise apps (one per logged-in user) share the root helper.
 @Suite struct ControlArbiterTests {
     let quiet = FanProfile.quiet.curve!
     let maximum = FanProfile.maximum.curve!

@@ -2,7 +2,7 @@
 # Signs a release's zip for Sparkle and lists it in the appcast the app checks for updates.
 #
 #   scripts/update-appcast.sh <version>        e.g. scripts/update-appcast.sh 1.3
-#       downloads Fan-Control.zip from the published GitHub release v<version>, signs it with the
+#       downloads Fanwise.zip from the published GitHub release v<version>, signs it with the
 #       EdDSA key in your login keychain and adds its entry to site/appcast.xml, replacing an
 #       existing entry for the same version
 #
@@ -47,14 +47,14 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 if [ -z "$ARCHIVE" ]; then
-    ARCHIVE="$WORK/Fan-Control.zip"
+    ARCHIVE="$WORK/Fanwise.zip"
     echo "Downloading $URL"
     curl -fsSL -o "$ARCHIVE" "$URL"
 fi
 
 ditto -x -k "$ARCHIVE" "$WORK/unzipped"
-PLIST="$WORK/unzipped/Fan Control.app/Contents/Info.plist"
-[ -f "$PLIST" ] || { echo "$ARCHIVE doesn't contain Fan Control.app." >&2; exit 1; }
+PLIST="$WORK/unzipped/Fanwise.app/Contents/Info.plist"
+[ -f "$PLIST" ] || { echo "$ARCHIVE doesn't contain Fanwise.app." >&2; exit 1; }
 plist() {
     value="$(plutil -extract "$1" raw -o - "$PLIST" 2>/dev/null)" || value=""
     [ -n "$value" ] || { echo "The app in $ARCHIVE has no $1 in its Info.plist." >&2; exit 1; }

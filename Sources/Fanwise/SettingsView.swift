@@ -40,7 +40,7 @@ struct FanCurveSettingsView: View {
             } footer: {
                 if model.profile != .automatic {
                     Text(
-                        "Fans return to automatic control when Fan Control quits. Above \(Int(CurveController.safetyStart)) °C every curve speeds the fans up, so no setting can let your Mac overheat."
+                        "Fans return to automatic control when Fanwise quits. Above \(Int(CurveController.safetyStart)) °C every curve speeds the fans up, so no setting can let your Mac overheat."
                     )
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -106,22 +106,15 @@ struct GeneralSettingsView: View {
             }
 
             Section {
-                switch model.helperInstallation.nextStep {
-                case .register:
-                    helperRow("Installed the first time you choose a fan curve.")
-                case .awaitApproval:
-                    helperRow("Waiting for you to turn on Fan Control in System Settings › \(HelperClient.loginItemsLocation).") {
-                        Button("Open Login Items…") { model.openLoginItemsSettings() }
-                        uninstallButton
-                    }
-                case .ready:
-                    helperRow("Installed. Lets Fan Control set fan speeds.") { uninstallButton }
-                case .removeLegacy:
-                    helperRow("Installed by an earlier version. Fan Control replaces it the next time you choose a fan curve.") {
-                        uninstallButton
-                    }
-                case .reinstallApp:
-                    helperRow("Missing from this copy of Fan Control. \(HelperClientError.reinstallAdvice)")
+                switch model.handOverStep {
+                case .removeOldApp, .leaveFansToMacOS:
+                    helperRow(
+                        "Not started while \(HelperConstants.legacyAppName), Fanwise’s old name, is installed: macOS controls the fans. Fanwise offers to move it to the Trash the next time you choose a fan curve, and takes over once it’s gone."
+                    )
+                case .waitForOldHelper:
+                    helperRow("Starting once \(HelperConstants.legacyAppName)’s helper has stopped.")
+                case .proceed:
+                    ownHelperRow
                 }
             }
         }
@@ -130,13 +123,33 @@ struct GeneralSettingsView: View {
             Button("Uninstall", role: .destructive) { model.uninstallHelper() }
         } message: {
             Text(
-                "Your fans will return to automatic control. Fan Control will install the helper again the next time you choose a fan curve."
+                "Your fans will return to automatic control. Fanwise will install the helper again the next time you choose a fan curve."
             )
         }
         .onAppear {
             model.refreshLoginItemStatus()
             model.refreshHelper()
             updater?.refresh()
+        }
+    }
+
+    @ViewBuilder private var ownHelperRow: some View {
+        switch model.helperInstallation.nextStep {
+        case .register:
+            helperRow("Installed the first time you choose a fan curve.")
+        case .awaitApproval:
+            helperRow("Waiting for you to turn on Fanwise in System Settings › \(HelperClient.loginItemsLocation).") {
+                Button("Open Login Items…") { model.openLoginItemsSettings() }
+                uninstallButton
+            }
+        case .ready:
+            helperRow("Installed. Lets Fanwise set fan speeds.") { uninstallButton }
+        case .removeLegacy:
+            helperRow("Installed by an earlier version. Fanwise replaces it the next time you choose a fan curve.") {
+                uninstallButton
+            }
+        case .reinstallApp:
+            helperRow("Missing from this copy of Fanwise. \(HelperClientError.reinstallAdvice)")
         }
     }
 
